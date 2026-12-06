@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { isProfileId } from "@/lib/profile-id";
 import { scoreStartup } from "@/lib/match";
+import { getAuthenticatedContext } from "@/lib/auth";
 import { createServerSupabaseClient } from "@/lib/supabase";
 import type { OutreachStatus, Startup } from "@/types";
 
@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 1_000;
 const WRITE_BATCH_SIZE = 50;
 const STARTUP_ID_BATCH_SIZE = 100;
+type UserSupabaseClient = Awaited<
+  ReturnType<typeof createServerSupabaseClient>
+>;
 
 type ExistingOutreach = {
   id: string;
@@ -34,7 +37,7 @@ function chunks<T>(values: T[], size: number): T[][] {
 }
 
 async function loadStartups(
-  supabase: ReturnType<typeof createServerSupabaseClient>,
+  supabase: UserSupabaseClient,
 ): Promise<Startup[]> {
   const startups: Startup[] = [];
   let offset = 0;
@@ -57,7 +60,8 @@ async function loadStartups(
 }
 
 async function loadOutreach(
-  supabase: ReturnType<typeof createServerSupabaseClient>,
+  supabase: UserSupabaseClient,
+  profileId: string,
   startupIds: string[],
 ): Promise<ExistingOutreach[]> {
   const records: ExistingOutreach[] = [];
@@ -68,6 +72,7 @@ async function loadOutreach(
       const { data, error } = await supabase
         .from("outreach")
         .select("id,startup_id,status,updated_at")
+        .eq("profile_id", profileId)
         .in("startup_id", idBatch)
         .order("updated_at", { ascending: false })
         .order("id", { ascending: true })
@@ -85,30 +90,15 @@ async function loadOutreach(
   return records;
 }
 
-export async function GET(request: Request) {
-  const profileId = new URL(request.url).searchParams.get("profileId");
-  if (!profileId || !isProfileId(profileId)) {
-    return NextResponse.json(
-      { error: "A valid profile ID is required." },
-      { status: 400 },
-    );
-  }
-
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase for matching", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for matching." },
-      { status: 500 },
-    );
-  }
+export async function GET() {
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
+  const { supabase, user } = auth.context;
 
   const { data: profile, error: profileError } = await supabase
     .from("profile")
     .select("*")
-    .eq("id", profileId)
+    .eq("id", user.id)
     .maybeSingle();
   if (profileError) {
     console.error("Could not load profile for matching", profileError);
@@ -128,6 +118,7 @@ export async function GET(request: Request) {
     const startups = await loadStartups(supabase);
     const existingRows = await loadOutreach(
       supabase,
+      user.id,
       startups.map(({ id }) => id),
     );
     const existingByStartup = new Map<string, ExistingOutreach>();
@@ -152,6 +143,7 @@ export async function GET(request: Request) {
 
     const writes = matches.map((match) => ({
       id: match.outreach_id,
+      profile_id: user.id,
       startup_id: match.startup.id,
       status: match.status,
       score: match.score,

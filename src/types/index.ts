@@ -85,6 +85,7 @@ export type OutreachStatus =
 
 export type Outreach = {
   id: string;
+  profile_id: string | null;
   startup_id: string | null;
   subject: string | null;
   body: string | null;
@@ -121,6 +122,13 @@ export type Database = {
         OutreachInsert,
         OutreachUpdate,
         [
+          {
+            foreignKeyName: "outreach_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profile";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "outreach_startup_id_fkey";
             columns: ["startup_id"];

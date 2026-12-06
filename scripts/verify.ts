@@ -2,7 +2,7 @@ import { resolveMx } from "node:dns/promises";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { loadEnvConfig } from "@next/env";
-import { createServerSupabaseClient } from "../src/lib/supabase";
+import { createServiceRoleSupabaseClient } from "../src/lib/supabase";
 import type { Startup } from "../src/types";
 
 const LOOKUP_TIMEOUT_MS = 5_000;
@@ -103,7 +103,7 @@ function chunks<T>(values: T[], size: number): T[][] {
 }
 
 async function loadUncheckedStartups() {
-  const supabase = createServerSupabaseClient();
+  const supabase = createServiceRoleSupabaseClient();
   const startups: StartupToVerify[] = [];
   const pageSize = 1_000;
   let offset = 0;
@@ -130,7 +130,7 @@ async function loadUncheckedStartups() {
 }
 
 async function updateGroupStatus(
-  supabase: ReturnType<typeof createServerSupabaseClient>,
+  supabase: ReturnType<typeof createServiceRoleSupabaseClient>,
   group: DomainGroup,
   status: SmtpStatus,
   report: VerificationReport,
@@ -170,7 +170,7 @@ async function updateGroupStatus(
 }
 
 async function verifyGroup(
-  supabase: ReturnType<typeof createServerSupabaseClient>,
+  supabase: ReturnType<typeof createServiceRoleSupabaseClient>,
   group: DomainGroup,
   report: VerificationReport,
 ): Promise<void> {

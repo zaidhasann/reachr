@@ -16,11 +16,9 @@ function isErrorResponse(value: unknown): value is { error: string } {
 export default function StartupActions({
   startupId,
   outreachId,
-  profileId,
 }: {
   startupId: string;
   outreachId: string | null;
-  profileId: string | null;
 }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -58,10 +56,10 @@ export default function StartupActions({
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        {outreachId && profileId ? (
+        {outreachId ? (
           <Link
             className="rounded-xl bg-fire-button px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95"
-            href={`/emails/${encodeURIComponent(outreachId)}?profileId=${encodeURIComponent(profileId)}`}
+            href={`/emails/${encodeURIComponent(outreachId)}`}
           >
             Draft email
           </Link>

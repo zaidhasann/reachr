@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createBrowserSupabaseClient } from "@/lib/supabase-browser";
 
 const navItems = [
   { label: "Profile", href: "/profile" },
@@ -12,6 +14,21 @@ const navItems = [
 
 export default function TopNav() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const supabase = createBrowserSupabaseClient();
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (!error) setSignedIn(Boolean(data.user));
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(Boolean(session?.user));
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   function isActive(href: string): boolean {
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -43,35 +60,64 @@ export default function TopNav() {
           </div>
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-1 sm:flex"
+            className="flex items-center gap-1"
+          >
+            {signedIn ? (
+              <>
+                {navItems.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`${linkClass(item.href)} hidden sm:inline-flex`}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <button
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
+                  type="button"
+                  onClick={async () => {
+                    const supabase = createBrowserSupabaseClient();
+                    const { error } = await supabase.auth.signOut();
+                    if (error) {
+                      console.error("Could not sign out", error);
+                      return;
+                    }
+                    router.replace("/login");
+                    router.refresh();
+                  }}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <Link
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                href="/login"
+              >
+                Sign in
+              </Link>
+            )}
+          </nav>
+        </div>
+        {signedIn ? (
+          <nav
+            aria-label="Mobile navigation"
+            className="mt-3 grid grid-cols-4 gap-1 sm:hidden"
           >
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className={linkClass(item.href)}
+                className={`${linkClass(item.href)} px-1.5 text-center text-xs`}
                 aria-current={isActive(item.href) ? "page" : undefined}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
-        </div>
-        <nav
-          aria-label="Mobile navigation"
-          className="mt-3 grid grid-cols-4 gap-1 sm:hidden"
-        >
-          {navItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={`${linkClass(item.href)} px-1.5 text-center text-xs`}
-              aria-current={isActive(item.href) ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        ) : null}
       </div>
     </header>
   );

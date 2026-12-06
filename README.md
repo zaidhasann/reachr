@@ -20,13 +20,13 @@ review grounded email drafts, and track follow-ups.
 ```text
 Browser: Profile -> Matches -> Review -> Track
    |          |          |         |
-   +----------+----------+---------+--> Next.js App Router
+   +----------+----------+---------+--> Next.js App Router + Supabase Auth
                                          |--> deterministic parsing, matching, email generation
-                                         |--> Supabase Postgres (server routes use service role)
+                                         |--> Supabase Postgres (RLS: profiles/outreach per user)
                                          `--> SMTP test send -> TEST_RECIPIENT only
 
-scripts/import.ts  -> Supabase startups
-scripts/verify.ts  -> MX lookup -> Supabase status updates + data/verify-report.json
+scripts/import.ts  -> service role -> shared Supabase startup catalog
+scripts/verify.ts  -> MX lookup -> service role startup status updates + report
 ```
 
 ## Setup
@@ -37,37 +37,42 @@ scripts/verify.ts  -> MX lookup -> Supabase status updates + data/verify-report.
    npm install
    ```
 
-2. Create a Supabase project. In its SQL editor, run
-   [`supabase/schema.sql`](./supabase/schema.sql).
-3. Copy `.env.example` to `.env.local` and add your Supabase URL, anon key, and
-   service-role key. Keep `.env.local` private; it is ignored by Git.
-4. Optionally add SMTP settings and set `TEST_RECIPIENT` to an inbox you
+2. Create a Supabase project. In **Authentication → Providers**, enable Email.
+   Set the Supabase Site URL and allow redirect URLs for your local and
+   deployed app (for example, `http://localhost:3000/auth/callback`).
+3. In the SQL editor, run [`supabase/schema.sql`](./supabase/schema.sql). This
+   enables RLS and creates ownership policies for profiles and outreach.
+4. Copy `.env.example` to `.env.local` and add your Supabase project URL, anon
+   key, and service-role key. Keep `.env.local` private; it is ignored by Git.
+5. Optionally add SMTP settings and set `TEST_RECIPIENT` to an inbox you
    control. Test sending is unavailable until all required SMTP variables and
    `TEST_RECIPIENT` are configured.
-5. Import a startup file and check MX records if desired:
+6. Import a startup file and check MX records if desired:
 
    ```bash
    npm run import -- data/sample-outreach.csv
    npm run verify
    ```
 
-6. Start the app:
+7. Start the app:
 
    ```bash
    npm run dev
    ```
 
-Open `http://localhost:3000`. To try the workflow without importing manually,
-select **Load sample data** on the landing page. It uses fictional candidate
-details and a reserved `example.com` contact. If a profile already exists in
-your browser workspace, Reachr asks before replacing it with the demo profile.
+Open `http://localhost:3000` and sign in using the emailed magic link. To try
+the workflow without importing manually, select **Load sample data** on the
+landing page. It uses fictional candidate details and a reserved `example.com`
+contact. If your account already has a profile, Reachr asks before replacing it
+with the demo profile.
 
 ## Env vars
 
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side Supabase access; never expose or commit it |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Auth and user-scoped client access |
+| `SUPABASE_SERVICE_ROLE_KEY` | Privileged startup import/sample-data operations; never expose or commit it |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional SMTP transport for test emails |
 | `TEST_RECIPIENT` | The only permitted email destination |
 | `OLLAMA_URL` | Optional local Ollama endpoint for profile extraction |
@@ -90,9 +95,17 @@ statuses for domains with MX records remain `unknown`. Its hit rate is the
 percentage of startup rows whose domain has an MX record. Port 25 is often
 blocked on home networks and cloud hosts.
 
-The Supabase schema has row-level security disabled for this demo. Do not use
-this configuration with real candidate data or expose the project publicly;
-add authentication and appropriate RLS policies before production use.
+The schema enables row-level security on all three tables. Authenticated users
+can read the shared startup catalog, but can only read or modify the profile
+whose ID matches their Supabase Auth user ID and outreach rows whose
+`profile_id` matches that ID. Startup writes are restricted to trusted
+service-role scripts and the fixed bundled sample import endpoint.
+
+Existing demo profiles used browser-generated IDs and existing outreach rows
+have no owner. The new policies intentionally make those legacy rows
+inaccessible to signed-in users; do not bulk-assign them to an account without
+verifying who owns each record. Re-import or recreate a profile after signing
+in.
 
 ## Scripts
 
@@ -114,10 +127,11 @@ add authentication and appropriate RLS policies before production use.
 2. Set the required Supabase variables in the Vercel project's Environment
    Variables. Add SMTP settings and `TEST_RECIPIENT` only if you need test-send
    functionality.
-3. Run `supabase/schema.sql` against the Supabase project before using the app.
-4. Deploy and open the generated URL. For production use, first add
-   authentication, enable RLS with suitable policies, and review all server
-   routes and data-retention requirements.
+3. Configure Supabase Email Auth and add the deployed callback URL to the
+   allowed redirect URLs.
+4. Run `supabase/schema.sql` against the Supabase project before using the app.
+5. Deploy and sign in. Review auth email delivery, allowed redirects, data
+   retention, and any organization-specific access requirements.
 
 Do not store secrets in `next.config.*`, source code, or repository variables
 that are exposed to client builds. Only `NEXT_PUBLIC_*` values are intentionally
@@ -143,8 +157,10 @@ available to the browser.
 - **No real emails are sent to startups.** The only mail action is an explicit
   test send to `TEST_RECIPIENT`; it is blocked if that address matches the
   startup contact.
-- The app is a demo without authentication, and RLS is disabled. It is not
-  suitable for public or multi-user production use as configured.
+- Email-link authentication and per-user profile/outreach RLS are enabled.
+  Configure Supabase Auth redirect URLs and email delivery before deployment.
+- Legacy rows created before ownership was added are not automatically
+  associated with an account and remain hidden by RLS.
 - PDF extraction is deterministic by default and may need manual correction.
   Ollama is optional and only runs against a configured local endpoint.
 - Startup matches and company/contact details are only as complete and current

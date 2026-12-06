@@ -1,15 +1,14 @@
 import { notFound } from "next/navigation";
 import EmailEditor from "./email-editor";
 import { generateEmail, listUsedFacts } from "@/lib/email";
-import { isProfileId, isUuid } from "@/lib/profile-id";
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { isUuid } from "@/lib/profile-id";
+import { requirePageContext } from "@/lib/auth";
 import type { Json } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 type EmailPageProps = {
   params: { outreachId: string };
-  searchParams: { profileId?: string | string[] };
 };
 
 function readReasons(value: Json | null): string[] {
@@ -29,15 +28,12 @@ function PageMessage({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default async function EmailPage({
-  params,
-  searchParams,
-}: EmailPageProps) {
+export default async function EmailPage({ params }: EmailPageProps) {
   if (!isUuid(params.outreachId)) notFound();
 
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
+  let context: Awaited<ReturnType<typeof requirePageContext>>;
   try {
-    supabase = createServerSupabaseClient();
+    context = await requirePageContext();
   } catch (error) {
     console.error("Could not initialize Supabase for email editor", error);
     return (
@@ -49,11 +45,13 @@ export default async function EmailPage({
       </div>
     );
   }
+  const { supabase, user } = context;
 
   const { data: outreach, error: outreachError } = await supabase
     .from("outreach")
     .select("*")
     .eq("id", params.outreachId)
+    .eq("profile_id", user.id)
     .maybeSingle();
   if (outreachError) {
     console.error("Could not load outreach for email editor", outreachError);
@@ -87,29 +85,18 @@ export default async function EmailPage({
   }
   if (!startup) notFound();
 
-  const requestedProfileId = Array.isArray(searchParams.profileId)
-    ? searchParams.profileId[0]
-    : searchParams.profileId;
-  const profileId =
-    requestedProfileId && isProfileId(requestedProfileId)
-      ? requestedProfileId
-      : null;
-  let profile = null;
-  if (profileId) {
-    const { data, error } = await supabase
-      .from("profile")
-      .select("*")
-      .eq("id", profileId)
-      .maybeSingle();
-    if (error) {
-      console.error("Could not load profile for email editor", error);
-      return (
-        <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
-          <PageMessage>Could not load the saved profile.</PageMessage>
-        </div>
-      );
-    }
-    profile = data;
+  const { data: profile, error: profileError } = await supabase
+    .from("profile")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profileError) {
+    console.error("Could not load profile for email editor", profileError);
+    return (
+      <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+        <PageMessage>Could not load the saved profile.</PageMessage>
+      </div>
+    );
   }
 
   const reasons = readReasons(outreach.reasons);

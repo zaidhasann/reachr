@@ -5,15 +5,14 @@ import {
   scoreStartupDetailed,
   type ScoreBreakdown,
 } from "@/lib/match";
-import { isProfileId, isUuid } from "@/lib/profile-id";
-import { createServerSupabaseClient } from "@/lib/supabase";
-import type { Json, Profile } from "@/types";
+import { isUuid } from "@/lib/profile-id";
+import { requirePageContext } from "@/lib/auth";
+import type { Json } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 type StartupPageProps = {
   params: { id: string };
-  searchParams: { profileId?: string | string[] };
 };
 
 const BREAKDOWN_ITEMS: Array<{
@@ -157,15 +156,12 @@ function ErrorNotice({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default async function StartupPage({
-  params,
-  searchParams,
-}: StartupPageProps) {
+export default async function StartupPage({ params }: StartupPageProps) {
   if (!isUuid(params.id)) notFound();
 
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
+  let context: Awaited<ReturnType<typeof requirePageContext>>;
   try {
-    supabase = createServerSupabaseClient();
+    context = await requirePageContext();
   } catch (error) {
     console.error("Could not initialize Supabase for startup details", error);
     return (
@@ -177,6 +173,7 @@ export default async function StartupPage({
       </div>
     );
   }
+  const { supabase, user } = context;
 
   const { data: startup, error: startupError } = await supabase
     .from("startups")
@@ -197,6 +194,7 @@ export default async function StartupPage({
     .from("outreach")
     .select("id,score,reasons")
     .eq("startup_id", startup.id)
+    .eq("profile_id", user.id)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: true })
     .limit(1)
@@ -205,28 +203,14 @@ export default async function StartupPage({
     console.error("Could not load startup match details", outreachError);
   }
 
-  const queryProfileId = Array.isArray(searchParams.profileId)
-    ? searchParams.profileId[0]
-    : searchParams.profileId;
-  let profile: Profile | null = null;
-  let profileUnavailable = false;
-  if (queryProfileId) {
-    if (isProfileId(queryProfileId)) {
-      const { data, error } = await supabase
-        .from("profile")
-        .select("*")
-        .eq("id", queryProfileId)
-        .maybeSingle();
-      if (error) {
-        console.error("Could not load profile for startup match details", error);
-        profileUnavailable = true;
-      } else {
-        profile = data;
-        profileUnavailable = !data;
-      }
-    } else {
-      profileUnavailable = true;
-    }
+  const { data: profile, error: profileError } = await supabase
+    .from("profile")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+  const profileUnavailable = Boolean(profileError || !profile);
+  if (profileError) {
+    console.error("Could not load profile for startup match details", profileError);
   }
 
   const calculated = profile
@@ -238,9 +222,6 @@ export default async function StartupPage({
   const websiteUrl = externalUrl(startup.website);
   const linkedinUrl = externalUrl(startup.linkedin_company_url);
   const careersUrl = externalUrl(startup.careers_url);
-  const validProfileId =
-    queryProfileId && isProfileId(queryProfileId) ? queryProfileId : null;
-
   return (
     <div className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
       <Link
@@ -400,7 +381,6 @@ export default async function StartupPage({
             <StartupActions
               startupId={startup.id}
               outreachId={outreach?.id ?? null}
-              profileId={validProfileId}
             />
           </section>
         </aside>

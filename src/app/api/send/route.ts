@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { isUuid } from "@/lib/profile-id";
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { getAuthenticatedContext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +26,14 @@ export async function POST(request: Request) {
 
   const host = process.env.SMTP_HOST?.trim();
   const port = Number(process.env.SMTP_PORT);
-  const user = process.env.SMTP_USER?.trim();
+  const smtpUser = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS;
   if (
     !host ||
     !Number.isInteger(port) ||
     port < 1 ||
     port > 65_535 ||
-    !user ||
+    !smtpUser ||
     !pass
   ) {
     return NextResponse.json(
@@ -70,21 +70,15 @@ export async function POST(request: Request) {
     );
   }
 
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase to send test email", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for test email updates." },
-      { status: 500 },
-    );
-  }
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
+  const { supabase, user } = auth.context;
 
   const { data: outreach, error: outreachError } = await supabase
     .from("outreach")
     .select("id,startup_id")
     .eq("id", payload.outreachId)
+    .eq("profile_id", user.id)
     .maybeSingle();
   if (outreachError) {
     console.error("Could not load outreach before test send", outreachError);
@@ -125,12 +119,12 @@ export async function POST(request: Request) {
     host,
     port,
     secure: port === 465,
-    auth: { user, pass },
+    auth: { user: smtpUser, pass },
   });
 
   try {
     await transporter.sendMail({
-      from: user,
+      from: smtpUser,
       to: testRecipient,
       subject: `[TEST] ${payload.subject.trim()}`,
       text: payload.body,
@@ -155,7 +149,8 @@ export async function POST(request: Request) {
       sent_at: sentAt,
       updated_at: sentAt,
     })
-    .eq("id", outreach.id);
+    .eq("id", outreach.id)
+    .eq("profile_id", user.id);
   if (updateError) {
     console.error("Test email sent but outreach update failed", updateError);
     return NextResponse.json(

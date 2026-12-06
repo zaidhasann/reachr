@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Toast from "@/components/toast";
-import { getOrCreateProfileId } from "@/lib/profile-id";
 import type {
   EducationFact,
   ExperienceFact,
@@ -231,11 +230,7 @@ export default function ProfilePage() {
 
     async function loadProfile() {
       try {
-        const id = getOrCreateProfileId();
-        const response = await fetch(
-          `/api/profile?id=${encodeURIComponent(id)}`,
-          { cache: "no-store" },
-        );
+        const response = await fetch("/api/profile", { cache: "no-store" });
         const result: unknown = await response.json();
         if (!response.ok) {
           throw new Error(
@@ -376,12 +371,10 @@ export default function ProfilePage() {
     setSuccess("");
     setSaving(true);
     try {
-      const id = getOrCreateProfileId();
       const response = await fetch("/api/profile", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          id,
           full_name: form.full_name.trim() || null,
           email: form.email.trim().toLowerCase() || null,
           education: form.education,

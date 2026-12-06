@@ -1,21 +1,14 @@
 import { NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { getAuthenticatedContext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 500;
 
 export async function GET() {
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase to load outreach", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for outreach." },
-      { status: 500 },
-    );
-  }
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
+  const { supabase, user } = auth.context;
 
   const rows = [];
   let offset = 0;
@@ -23,8 +16,9 @@ export async function GET() {
     const { data, error } = await supabase
       .from("outreach")
       .select(
-        "id,startup_id,subject,body,status,sent_at,updated_at,score,reasons,notes,startups(company,name,email,role)",
+        "id,profile_id,startup_id,subject,body,status,sent_at,updated_at,score,reasons,notes,startups(company,name,email,role)",
       )
+      .eq("profile_id", user.id)
       .order("updated_at", { ascending: false })
       .order("id", { ascending: true })
       .range(offset, offset + PAGE_SIZE - 1);

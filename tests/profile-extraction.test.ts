@@ -5,7 +5,6 @@ import {
   mergeGroundedOllamaProfile,
 } from "../src/lib/profile-extraction";
 import {
-  GET as getProfile,
   POST as saveProfile,
 } from "../src/app/api/profile/route";
 import { POST as parseProfile } from "../src/app/api/profile/parse/route";
@@ -64,7 +63,6 @@ function makePdf(lines: string[]): Buffer {
 
 function validProfilePayload(): Record<string, unknown> {
   return {
-    id: "00000000-0000-4000-8000-000000000001",
     full_name: "Test User",
     email: "test@example.com",
     education: [{ institution: "Example College", degree: "BSc", years: "2020" }],
@@ -111,15 +109,13 @@ test("extracts profile facts from CV sections without adding details", () => {
 });
 
 test("profile API rejects invalid IDs and malformed profile fields", async () => {
-  const invalidGet = await getProfile(
-    new Request("http://localhost/api/profile?id=invalid"),
-  );
-  assert.equal(invalidGet.status, 400);
-
   const invalidId = await saveProfile(
     profileRequest({ ...validProfilePayload(), id: "invalid" }),
   );
   assert.equal(invalidId.status, 400);
+  assert.deepEqual(await invalidId.json(), {
+    error: "Profile ID is assigned by your account.",
+  });
 
   const invalidArray = await saveProfile(
     profileRequest({ ...validProfilePayload(), skills: ["TypeScript", 42] }),

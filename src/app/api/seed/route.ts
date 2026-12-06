@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { resolve } from "node:path";
-import { isProfileId } from "@/lib/profile-id";
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { getAuthenticatedContext } from "@/lib/auth";
+import { createServiceRoleSupabaseClient } from "@/lib/supabase";
 import type { ProfileInsert, StartupInsert } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -29,31 +29,22 @@ export async function POST(request: Request) {
   }
   if (
     !isRecord(payload) ||
-    typeof payload.profileId !== "string" ||
-    !isProfileId(payload.profileId) ||
     (payload.overwrite !== undefined && typeof payload.overwrite !== "boolean")
   ) {
     return NextResponse.json(
-      { error: "A valid profile ID is required." },
+      { error: "Request body must be an object with an optional overwrite flag." },
       { status: 400 },
     );
   }
 
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase to load sample data", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for sample data." },
-      { status: 500 },
-    );
-  }
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
+  const { supabase, user } = auth.context;
 
   const { data: existingProfile, error: profileLookupError } = await supabase
     .from("profile")
     .select("id")
-    .eq("id", payload.profileId)
+    .eq("id", user.id)
     .maybeSingle();
   if (profileLookupError) {
     console.error("Could not check for an existing profile before seeding", profileLookupError);
@@ -148,7 +139,7 @@ export async function POST(request: Request) {
     is_india: location?.toLowerCase().includes("india") ?? false,
   };
   const profile: ProfileInsert = {
-    id: payload.profileId,
+    id: user.id,
     full_name: "Reachr Demo Candidate",
     email: "candidate@example.com",
     education: [
@@ -175,6 +166,17 @@ export async function POST(request: Request) {
     raw_text: "Demo profile. All details are fictional sample data.",
   };
 
+  let serviceSupabase: ReturnType<typeof createServiceRoleSupabaseClient>;
+  try {
+    serviceSupabase = createServiceRoleSupabaseClient();
+  } catch (error) {
+    console.error("Could not initialize sample startup import", error);
+    return NextResponse.json(
+      { error: "Supabase is not configured for sample startup data." },
+      { status: 500 },
+    );
+  }
+
   const { error: profileError } = await supabase
     .from("profile")
     .upsert(profile, { onConflict: "id" });
@@ -186,7 +188,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: savedStartup, error: startupError } = await supabase
+  const { data: savedStartup, error: startupError } = await serviceSupabase
     .from("startups")
     .upsert(startup, { onConflict: "domain,email" })
     .select("id")
@@ -202,6 +204,7 @@ export async function POST(request: Request) {
   const { data: outreach, error: outreachLookupError } = await supabase
     .from("outreach")
     .select("id")
+    .eq("profile_id", user.id)
     .eq("startup_id", savedStartup.id)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: true })
@@ -219,6 +222,7 @@ export async function POST(request: Request) {
       .from("outreach")
       .insert({
         id: crypto.randomUUID(),
+        profile_id: user.id,
         startup_id: savedStartup.id,
         status: "new",
       });
@@ -232,7 +236,6 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({
-    profileId: payload.profileId,
     startupId: savedStartup.id,
   });
 }

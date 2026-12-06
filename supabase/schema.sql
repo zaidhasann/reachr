@@ -50,6 +50,22 @@ create table if not exists public.profile (
   created_at timestamptz default now()
 );
 
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'profile_id_auth_users_fkey'
+      and conrelid = 'public.profile'::regclass
+  ) then
+    alter table public.profile
+      add constraint profile_id_auth_users_fkey
+      foreign key (id) references auth.users (id)
+      on delete cascade not valid;
+  end if;
+end;
+$$;
+
 alter table public.profile
   add column if not exists target_roles text[],
   add column if not exists preferred_sectors text[],
@@ -57,6 +73,7 @@ alter table public.profile
 
 create table if not exists public.outreach (
   id uuid primary key,
+  profile_id uuid references public.profile (id) on delete cascade,
   startup_id uuid references public.startups (id),
   subject text,
   body text,
@@ -71,9 +88,69 @@ create table if not exists public.outreach (
 );
 
 alter table public.outreach
-  add column if not exists notes text;
+  add column if not exists notes text,
+  add column if not exists profile_id uuid references public.profile (id) on delete cascade;
 
--- This demo disables RLS for simplicity; enable it and add policies before production use.
-alter table public.startups disable row level security;
-alter table public.profile disable row level security;
-alter table public.outreach disable row level security;
+create index if not exists outreach_profile_id_updated_at_idx
+  on public.outreach (profile_id, updated_at desc);
+
+alter table public.startups enable row level security;
+alter table public.profile enable row level security;
+alter table public.outreach enable row level security;
+
+drop policy if exists "Authenticated users can read startups"
+  on public.startups;
+create policy "Authenticated users can read startups"
+  on public.startups for select to authenticated
+  using (true);
+
+drop policy if exists "Users can read their profile"
+  on public.profile;
+create policy "Users can read their profile"
+  on public.profile for select to authenticated
+  using (id = (select auth.uid()));
+
+drop policy if exists "Users can create their profile"
+  on public.profile;
+create policy "Users can create their profile"
+  on public.profile for insert to authenticated
+  with check (id = (select auth.uid()));
+
+drop policy if exists "Users can update their profile"
+  on public.profile;
+create policy "Users can update their profile"
+  on public.profile for update to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
+
+drop policy if exists "Users can read their outreach"
+  on public.outreach;
+create policy "Users can read their outreach"
+  on public.outreach for select to authenticated
+  using (profile_id = (select auth.uid()));
+
+drop policy if exists "Users can create their outreach"
+  on public.outreach;
+create policy "Users can create their outreach"
+  on public.outreach for insert to authenticated
+  with check (
+    profile_id = (select auth.uid())
+    and exists (
+      select 1
+      from public.startups
+      where startups.id = outreach.startup_id
+    )
+  );
+
+drop policy if exists "Users can update their outreach"
+  on public.outreach;
+create policy "Users can update their outreach"
+  on public.outreach for update to authenticated
+  using (profile_id = (select auth.uid()))
+  with check (profile_id = (select auth.uid()));
+
+drop policy if exists "Users can delete their outreach"
+  on public.outreach;
+create policy "Users can delete their outreach"
+  on public.outreach for delete to authenticated
+  using (profile_id = (select auth.uid()));

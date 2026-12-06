@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Toast from "@/components/toast";
-import { getOrCreateProfileId } from "@/lib/profile-id";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -23,7 +22,6 @@ export default function SeedButton() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          profileId: getOrCreateProfileId(),
           ...(overwrite ? { overwrite: true } : {}),
         }),
       });
@@ -69,7 +67,7 @@ export default function SeedButton() {
           role="alert"
         >
           <p>
-            This browser already has a saved profile. Replace it with the
+            Your account already has a saved profile. Replace it with the
             fictional demo profile?
           </p>
           <div className="mt-3 flex flex-wrap gap-2">

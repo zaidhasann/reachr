@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getOrCreateProfileId } from "@/lib/profile-id";
 import type { TrackerRow } from "@/lib/tracker";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -36,7 +35,6 @@ function statusLabel(status: TrackerRow["status"]): string {
 
 export default function EmailsPage() {
   const [rows, setRows] = useState<TrackerRow[]>([]);
-  const [profileId, setProfileId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -44,7 +42,6 @@ export default function EmailsPage() {
     let active = true;
     async function loadDrafts() {
       try {
-        const id = getOrCreateProfileId();
         const response = await fetch("/api/outreach");
         const result: unknown = await response.json();
         if (!response.ok) {
@@ -58,7 +55,6 @@ export default function EmailsPage() {
           throw new Error("The outreach API returned an unexpected response.");
         }
         if (active) {
-          setProfileId(id);
           setRows(result.rows.filter(({ subject, body }) => subject || body));
         }
       } catch (loadError) {
@@ -135,7 +131,7 @@ export default function EmailsPage() {
             <Link
               key={row.id}
               className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-pink-300 hover:shadow-md"
-              href={`/emails/${encodeURIComponent(row.id)}?profileId=${encodeURIComponent(profileId)}`}
+              href={`/emails/${encodeURIComponent(row.id)}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>

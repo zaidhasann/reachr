@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isUuid } from "@/lib/profile-id";
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { getAuthenticatedContext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -16,16 +16,9 @@ export async function POST(
     );
   }
 
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase to skip startup", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for outreach updates." },
-      { status: 500 },
-    );
-  }
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
+  const { supabase, user } = auth.context;
 
   const { data: startup, error: startupError } = await supabase
     .from("startups")
@@ -46,6 +39,7 @@ export async function POST(
   const { data: existing, error: outreachError } = await supabase
     .from("outreach")
     .select("id")
+    .eq("profile_id", user.id)
     .eq("startup_id", startupId)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: true })
@@ -65,12 +59,14 @@ export async function POST(
         .from("outreach")
         .update({ status: "skip", updated_at: updatedAt })
         .eq("id", existing.id)
+        .eq("profile_id", user.id)
         .select("id,status")
         .single()
     : await supabase
         .from("outreach")
         .insert({
           id: crypto.randomUUID(),
+          profile_id: user.id,
           startup_id: startupId,
           status: "skip",
           updated_at: updatedAt,

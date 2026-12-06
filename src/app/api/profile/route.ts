@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { isUuid } from "@/lib/profile-id";
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { getAuthenticatedContext } from "@/lib/auth";
 import type {
   EducationFact,
   ExperienceFact,
@@ -88,20 +87,17 @@ function readObjectArray<T>(
   });
 }
 
-function normalizeProfile(value: unknown): ProfileInsert {
+function normalizeProfile(value: unknown): Omit<ProfileInsert, "id"> {
   if (!isRecord(value)) {
     throw new ProfileValidationError("Request body must be an object.");
   }
-
-  const id = typeof value.id === "string" ? value.id.trim() : "";
-  if (!isUuid(id)) {
-    throw new ProfileValidationError("A valid profile ID is required.");
+  if ("id" in value) {
+    throw new ProfileValidationError("Profile ID is assigned by your account.");
   }
 
   const email = readNullableString(value.email, "email", 320);
 
   return {
-    id,
     full_name: readNullableString(value.full_name, "full_name", 120),
     email: email?.toLowerCase() ?? null,
     education: readObjectArray<EducationFact>(
@@ -178,31 +174,16 @@ function normalizeProfile(value: unknown): ProfileInsert {
   };
 }
 
-export async function GET(request: Request) {
-  const id = new URL(request.url).searchParams.get("id")?.trim() ?? "";
-  if (!isUuid(id)) {
-    return NextResponse.json(
-      { error: "A valid profile ID is required." },
-      { status: 400 },
-    );
-  }
-
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase to load profile", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for profile loading." },
-      { status: 500 },
-    );
-  }
+export async function GET() {
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
+  const { supabase, user } = auth.context;
 
   try {
     const { data, error } = await supabase
       .from("profile")
       .select("*")
-      .eq("id", id)
+      .eq("id", user.id)
       .maybeSingle();
 
     if (error) {
@@ -234,9 +215,9 @@ export async function POST(request: Request) {
     );
   }
 
-  let profile: ProfileInsert;
+  let profileFields: Omit<ProfileInsert, "id">;
   try {
-    profile = normalizeProfile(body);
+    profileFields = normalizeProfile(body);
   } catch (error) {
     if (error instanceof ProfileValidationError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
@@ -248,19 +229,12 @@ export async function POST(request: Request) {
     );
   }
 
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase to save profile", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for profile saving." },
-      { status: 500 },
-    );
-  }
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
+  const profile: ProfileInsert = { id: auth.context.user.id, ...profileFields };
 
   try {
-    const { error } = await supabase
+    const { error } = await auth.context.supabase
       .from("profile")
       .upsert(profile, { onConflict: "id" });
 

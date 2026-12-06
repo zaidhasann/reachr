@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isUuid } from "@/lib/profile-id";
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { getAuthenticatedContext } from "@/lib/auth";
 import type { OutreachStatus } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -91,21 +91,14 @@ export async function PATCH(
     );
   }
 
-  let supabase: ReturnType<typeof createServerSupabaseClient>;
-  try {
-    supabase = createServerSupabaseClient();
-  } catch (error) {
-    console.error("Could not initialize Supabase to update outreach", error);
-    return NextResponse.json(
-      { error: "Supabase is not configured for outreach updates." },
-      { status: 500 },
-    );
-  }
+  const auth = await getAuthenticatedContext();
+  if (!auth.context) return auth.response;
 
-  const { data, error } = await supabase
+  const { data, error } = await auth.context.supabase
     .from("outreach")
     .update(updates)
     .eq("id", params.id)
+    .eq("profile_id", auth.context.user.id)
     .select("*")
     .maybeSingle();
   if (error) {

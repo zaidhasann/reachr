@@ -6,7 +6,6 @@ import {
   isFounderContact,
   isInvalidStartupEmail,
 } from "@/lib/match";
-import { getOrCreateProfileId } from "@/lib/profile-id";
 import type { OutreachStatus, Startup } from "@/types";
 
 type MatchStartup = Pick<
@@ -174,7 +173,6 @@ function MatchFilter({
 export default function MatchesPage() {
   const [matches, setMatches] = useState<MatchResult[]>([]);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [profileId, setProfileId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -184,12 +182,9 @@ export default function MatchesPage() {
 
     async function loadMatches() {
       try {
-        const profileId = getOrCreateProfileId();
-        if (active) setProfileId(profileId);
-        const response = await fetch(
-          `/api/matches?profileId=${encodeURIComponent(profileId)}`,
-          { signal: controller.signal },
-        );
+        const response = await fetch("/api/matches", {
+          signal: controller.signal,
+        });
         const result: unknown = await response.json();
         if (!response.ok) {
           const message =
@@ -417,13 +412,13 @@ export default function MatchesPage() {
                   <div className="mt-5 flex flex-wrap gap-2">
                     <Link
                       className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                      href={`/startup/${encodeURIComponent(startup.id)}?profileId=${encodeURIComponent(profileId)}`}
+                      href={`/startup/${encodeURIComponent(startup.id)}`}
                     >
                       View
                     </Link>
                     <Link
                       className="rounded-xl bg-fire-button px-4 py-2 text-sm font-semibold text-slate-900 transition hover:brightness-95"
-                      href={`/emails/${encodeURIComponent(match.outreach_id)}?profileId=${encodeURIComponent(profileId)}`}
+                      href={`/emails/${encodeURIComponent(match.outreach_id)}`}
                     >
                       Draft email
                     </Link>

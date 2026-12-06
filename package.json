@@ -10,12 +10,14 @@
     "import": "tsx scripts/import.ts",
     "verify": "tsx scripts/verify.ts",
     "test:profile": "tsx --test tests/profile-extraction.test.ts",
+    "test:auth": "tsx --test tests/auth.test.ts",
     "test:match": "tsx --test tests/match.test.ts",
     "test:email": "tsx --test tests/email.test.ts",
     "test:tracker": "tsx --test tests/tracker.test.ts"
   },
   "dependencies": {
     "@next/env": "^14.2.35",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "next": "14.2.35",
     "nodemailer": "^10.6.3",

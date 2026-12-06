@@ -12,6 +12,7 @@ const now = new Date("2026-12-06T12:00:00.000Z");
 function makeRow(overrides: Partial<TrackerRow> = {}): TrackerRow {
   return {
     id: "00000000-0000-4000-8000-000000000001",
+    profile_id: null,
     startup_id: "00000000-0000-4000-8000-000000000002",
     subject: null,
     body: null,
