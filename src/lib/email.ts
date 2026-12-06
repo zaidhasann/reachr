@@ -9,6 +9,8 @@ type ProofPoint = {
   label: "Project" | "Experience";
   value: string;
   searchText: string;
+  title: string;
+  detail: string | null;
 };
 
 type EmailFacts = {
@@ -36,12 +38,6 @@ const STOP_WORDS = new Set([
   "with",
   "your",
 ]);
-
-const PADDING_SENTENCES = [
-  "I would be glad to follow whichever next step is most convenient for you.",
-  "A brief reply with the appropriate process or contact would also be helpful.",
-  "If now is not a suitable time, I would appreciate guidance on when to reconnect.",
-];
 
 function present(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
@@ -89,6 +85,8 @@ function getProofPoint(
         label: "Project" as const,
         value: formatProject(project),
         searchText: `${project.name} ${project.description}`,
+        title: present(project.name) ?? present(project.description) ?? "",
+        detail: present(project.name) ? present(project.description) : null,
       }))
       .filter(({ value }) => value.length > 0),
     ...(profile.experience ?? [])
@@ -102,9 +100,13 @@ function getProofPoint(
           label: "Experience" as const,
           value: parts.join(" at "),
           searchText: parts.join(" "),
+          title: [present(experience.role), present(experience.company)]
+            .filter((value): value is string => value !== null)
+            .join(" at "),
+          detail: null,
         };
       })
-      .filter(({ value }) => value.length > 0),
+      .filter(({ value, title }) => value.length > 0 && title.length > 0),
   ];
 
   let best: ProofPoint | null = null;
@@ -164,6 +166,54 @@ function wordCount(value: string): number {
   return value.trim().split(/\s+/).filter(Boolean).length;
 }
 
+// Stable per startup, so a draft does not change on every page load,
+// but different startups get different wording.
+function pick<T>(options: T[], seed: string, salt: number): T {
+  let hash = 2166136261 + salt;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash ^= seed.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return options[Math.abs(hash) % options.length];
+}
+
+function describeWhat(what: string): string {
+  let text = what
+    .trim()
+    .replace(/^(we|they)\s+(are\s+building|build|make|offer|provide)\s+/i, "")
+    .replace(/[.!\s]+$/, "");
+  const words = text.split(/\s+/);
+  if (words.length > 16) {
+    const clause = text.split(/[,;—]|\.\s/)[0].trim();
+    const clauseWords = clause.split(/\s+/).length;
+    text =
+      clauseWords >= 4 && clauseWords <= 16
+        ? clause
+        : words.slice(0, 12).join(" ");
+  }
+  // Read naturally mid-sentence, but keep acronyms like "AI" or "B2B" intact.
+  if (/^[A-Z][a-z]/.test(text)) text = text[0].toLowerCase() + text.slice(1);
+  return text;
+}
+
+function usableFunding(funding: string | null): string | null {
+  if (!funding) return null;
+  if (/not (stated|verified)|unknown|unverified|listed/i.test(funding)) {
+    return null;
+  }
+  if (!/\d|seed|series|pre-seed|angel/i.test(funding)) return null;
+  return wordCount(funding) <= 8 ? funding.trim() : null;
+}
+
+function firstNameOf(startup: Startup, company: string | null): string | null {
+  const name = present(startup.name);
+  if (!name) return null;
+  if (/^(team|hr|hiring|careers?)$/i.test(name)) return null;
+  if (company && name.toLowerCase() === company.toLowerCase()) return null;
+  const first = name.split(/\s+/)[0];
+  return /^[A-Za-z][A-Za-z.'-]{1,20}$/.test(first) ? first : null;
+}
+
 export function generateEmail(
   profile: Profile,
   startup: Startup,
@@ -173,66 +223,133 @@ export function generateEmail(
   const company = facts.company ? shortExcerpt(facts.company, 5) : null;
   const fullName = facts.fullName ? shortExcerpt(facts.fullName, 4) : null;
   const contactQuality = startup.contact_quality?.trim().toLowerCase();
+  const seed = startup.id || company || "startup";
+  const what = facts.what ? describeWhat(facts.what) : null;
+  const funding = usableFunding(facts.funding);
+  const contact = firstNameOf(startup, company);
 
-  const bodyParts = [
-    "Hello,",
-    "",
-    company
-      ? `I am writing about opportunities at ${company}.`
-      : "I am writing to ask about potential opportunities.",
-  ];
+  const greeting =
+    contactQuality === "generic" || !contact ? "Hi team," : `Hi ${contact},`;
 
-  if (facts.what) {
-    bodyParts.push(
-      `I noticed this in the company description: ${shortExcerpt(facts.what, 10)}.`,
+  // Opening: one short, specific line about the company.
+  let opener: string;
+  if (company && what) {
+    opener = pick(
+      [
+        `I came across ${company} and the work on ${what} stood out.`,
+        `${company}'s work on ${what} is what made me write this note.`,
+        `${company} caught my attention: ${what}.`,
+      ],
+      seed,
+      1,
     );
-  }
-  if (facts.funding) {
-    bodyParts.push(`The funding listed for the company is ${shortExcerpt(facts.funding, 8)}.`);
-  }
-  if (facts.proof) {
-    bodyParts.push(
-      `One relevant ${facts.proof.label.toLowerCase()} in my profile is ${shortExcerpt(facts.proof.value, 16)}.`,
-    );
-  }
-
-  bodyParts.push(
-    facts.what
-      ? "I would value a brief conversation to learn whether my background could relate to the work described."
-      : "I would value a brief conversation to learn whether my background could fit potential opportunities.",
-  );
-  if (contactQuality === "founder") {
-    bodyParts.push(
-      "Would you be open to a short conversation about potential roles at your company?",
-    );
-  } else if (contactQuality === "team") {
-    bodyParts.push(
-      "Could you let me know whether your team considers relevant roles, or point me to the hiring contact?",
+  } else if (company) {
+    opener = pick(
+      [
+        `I am reaching out because ${company} looks like a place where I could contribute.`,
+        `${company} caught my attention, so I wanted to write directly.`,
+      ],
+      seed,
+      1,
     );
   } else {
-    bodyParts.push(
-      "Would you forward this note to the person who handles hiring, or share the best contact for role inquiries?",
+    opener = "I am reaching out to ask about opportunities on your team.";
+  }
+
+  const fundingLine = funding
+    ? pick(
+        [
+          `Congrats on the ${funding}.`,
+          `I saw the ${funding}, which makes this a good time to reach out.`,
+        ],
+        seed,
+        2,
+      )
+    : null;
+
+  // Proof: one real project or experience, matched to what the startup does.
+  let proofLine: string | null = null;
+  if (facts.proof) {
+    const { label, title, detail } = facts.proof;
+    if (label === "Project") {
+      const described = detail ? `${title} (${shortExcerpt(detail, 14)})` : title;
+      proofLine = pick(
+        [
+          `I built ${described}, which is close to what you work on.`,
+          `On my side, I built ${described}, so the overlap with your product felt real.`,
+        ],
+        seed,
+        3,
+      );
+    } else {
+      proofLine = pick(
+        [
+          `My experience as ${title} feels relevant to what you are doing.`,
+          `I have worked as ${title}, which connects to your work.`,
+        ],
+        seed,
+        3,
+      );
+    }
+  }
+
+  let ask: string;
+  if (contactQuality === "founder") {
+    ask = pick(
+      [
+        "Would you be open to a short chat about whether I could help?",
+        "If there is a small task or role where I could be useful, I would love to hear about it.",
+      ],
+      seed,
+      4,
+    );
+  } else if (contactQuality === "team") {
+    ask = pick(
+      [
+        "Are you considering applicants for a relevant role? If not, could you point me to the right contact?",
+        "If this role or a similar one is open, I would like to apply. If not, who should I write to?",
+      ],
+      seed,
+      4,
+    );
+  } else {
+    ask = pick(
+      [
+        "Could you pass this note to whoever handles hiring?",
+        "If you are open to it, could you forward this note to the right person?",
+      ],
+      seed,
+      4,
     );
   }
-  bodyParts.push(
-    "Please let me know if any additional information would be useful.",
-    "Thank you for taking the time to consider my note.",
+
+  const signoff = pick(["Thanks for reading,", "Best,", "Appreciate your time,"], seed, 5);
+
+  const body = [
+    greeting,
     "",
-    "Best,",
+    [opener, fundingLine].filter(Boolean).join(" "),
+    ...(proofLine ? ["", proofLine] : []),
+    "",
+    ask,
+    "",
+    signoff,
     ...(fullName ? [fullName] : []),
-  );
+  ].join("\n");
 
-  let paddingIndex = 0;
-  while (
-    wordCount(bodyParts.join("\n")) < 90 &&
-    paddingIndex < PADDING_SENTENCES.length
-  ) {
-    bodyParts.splice(bodyParts.length - (fullName ? 5 : 4), 0, PADDING_SENTENCES[paddingIndex]);
-    paddingIndex += 1;
+  const subjectOptions: string[] = [];
+  if (company) {
+    subjectOptions.push(
+      `Quick note about ${company}`,
+      `Interested in building at ${company}`,
+    );
+    if (facts.proof?.label === "Project") {
+      subjectOptions.push(`${facts.proof.title}, and why I am writing to ${company}`);
+    }
+  } else {
+    subjectOptions.push("Quick note about opportunities");
   }
+  const subject = pick(subjectOptions, seed, 6).slice(0, 90);
 
-  const subject = company
-    ? `Interest in opportunities at ${company}`
-    : "Opportunity inquiry";
-  return { subject, body: bodyParts.join("\n") };
+  return { subject, body };
 }

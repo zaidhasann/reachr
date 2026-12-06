@@ -72,7 +72,7 @@ function countWords(value: string): number {
   return value.trim().split(/\s+/).filter(Boolean).length;
 }
 
-test("generates a 90–120 word draft with one startup-matched proof point", () => {
+test("writes a short grounded draft with one startup-matched proof point", () => {
   const startup = makeStartup();
   const reasons = [
     "Your React skill appears in their product description as React.",
@@ -80,16 +80,35 @@ test("generates a 90–120 word draft with one startup-matched proof point", () 
   const email = generateEmail(profile, startup, reasons);
   const usedFacts = listUsedFacts(profile, startup, reasons);
 
-  assert.ok(countWords(email.body) >= 90);
+  assert.ok(countWords(email.body) >= 50);
   assert.ok(countWords(email.body) <= 120);
-  assert.equal(email.subject, "Interest in opportunities at Example Startup");
-  assert.match(email.body, /^Hello,/);
+  assert.ok(email.subject.length <= 90);
+  assert.match(email.body, /^Hi (team|there),|^Hi /);
   assert.doesNotMatch(email.body, /Ravi Kumar/);
-  assert.match(email.body, /company description: We build transaction dashboards/);
+  assert.match(email.body, /transaction dashboards for finance teams/);
   assert.match(email.body, /Ledger Dashboard/);
+  assert.doesNotMatch(email.body, /recently built/i);
   assert.doesNotMatch(email.body, /Recipe Blog/);
+  assert.doesNotMatch(email.body, /company description/);
   assert.equal(usedFacts.filter(({ label }) => label === "Project").length, 1);
   assert.ok(usedFacts.some(({ label }) => label === "Funding"));
+});
+
+test("is stable for one startup and varies across startups", () => {
+  const first = generateEmail(profile, makeStartup(), []);
+  const again = generateEmail(profile, makeStartup(), []);
+  assert.deepEqual(first, again);
+
+  const bodies = new Set(
+    Array.from({ length: 12 }, (_, index) =>
+      generateEmail(
+        profile,
+        makeStartup({ id: `00000000-0000-4000-8000-0000000001${index}0`, company: `Co ${index}` }),
+        [],
+      ).body.split("\n")[2],
+    ),
+  );
+  assert.ok(bodies.size > 1);
 });
 
 test("uses a contact-quality-specific ask", () => {
@@ -100,20 +119,18 @@ test("uses a contact-quality-specific ask", () => {
     [],
   );
 
-  assert.match(teamEmail.body, /point me to the hiring contact/);
-  assert.match(genericEmail.body, /forward this note to the person who handles hiring/);
+  assert.match(teamEmail.body, /right contact|who should I write to/i);
+  assert.match(genericEmail.body, /whoever handles hiring|right person/i);
+  assert.match(genericEmail.body, /^Hi team,/);
+  assert.doesNotMatch(genericEmail.body, /resume|GitHub/i);
 });
 
-test("omits a proof point when startup description is missing", () => {
-  const startup = makeStartup({ what: null, funding: null });
-  const reasons = ["This is a founder contact."];
-  const email = generateEmail(profile, startup, reasons);
-  const usedFacts = listUsedFacts(profile, startup, reasons);
+test("never mentions unverified funding or invents facts when data is missing", () => {
+  const startup = makeStartup({ what: null, funding: "seed (amount not stated)" });
+  const email = generateEmail(profile, startup, ["This is a founder contact."]);
+  const usedFacts = listUsedFacts(profile, startup, []);
 
-  assert.ok(countWords(email.body) >= 90);
-  assert.ok(countWords(email.body) <= 120);
+  assert.doesNotMatch(email.body, /amount not stated|Congrats|saw the/);
   assert.doesNotMatch(email.body, /Ledger Dashboard|Recipe Blog/);
-  assert.doesNotMatch(email.body, /work described/);
   assert.equal(usedFacts.some(({ label }) => label === "Project"), false);
-  assert.equal(usedFacts.some(({ label }) => label === "Company description"), false);
 });
