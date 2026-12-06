@@ -28,6 +28,8 @@ Run MX verification for unchecked startups with `npm run verify`. It checks DNS 
 
 On `/profile`, upload a PDF to extract profile facts. Extraction is deterministic by default; an optional local Ollama model can improve extraction when configured. Review and confirm the facts before saving.
 
+On `/matches`, compare every imported startup with the saved profile. Scores and reasons are written to `outreach`; filters can narrow the ranked list by location, contact type, score, and email status.
+
 ## Scripts
 
 - `npm run dev` starts the local development server.
@@ -35,6 +37,7 @@ On `/profile`, upload a PDF to extract profile facts. Extraction is deterministi
 - `npm run build` creates a production build.
 - `npm run start` serves a production build.
 - `npm run test:profile` runs profile extraction and PDF upload tests.
+- `npm run test:match` runs startup ranking tests.
 - `npm run verify` checks MX records for unchecked startups and saves a report.
 
 ## Limitations

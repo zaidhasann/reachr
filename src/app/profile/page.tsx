@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
+import { getOrCreateProfileId } from "@/lib/profile-id";
 import type {
   EducationFact,
   ExperienceFact,
@@ -37,10 +38,6 @@ const EMPTY_FORM: ProfileForm = {
   interests: [],
   raw_text: "",
 };
-
-const PROFILE_STORAGE_KEY = "reachr-profile-id";
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -81,15 +78,6 @@ function readArray<T>(
   isItem: (item: unknown) => item is T,
 ): T[] {
   return Array.isArray(value) ? value.filter(isItem) : [];
-}
-
-function getProfileId(): string {
-  const existing = localStorage.getItem(PROFILE_STORAGE_KEY);
-  if (existing && UUID_PATTERN.test(existing)) return existing;
-
-  const id = crypto.randomUUID();
-  localStorage.setItem(PROFILE_STORAGE_KEY, id);
-  return id;
 }
 
 function profileToForm(profile: Profile): ProfileForm {
@@ -212,7 +200,7 @@ export default function ProfilePage() {
 
     async function loadProfile() {
       try {
-        const id = getProfileId();
+        const id = getOrCreateProfileId();
         const supabase = createBrowserSupabaseClient();
         const { data, error: loadError } = await supabase
           .from("profile")
@@ -346,7 +334,7 @@ export default function ProfilePage() {
     setSuccess("");
     setSaving(true);
     try {
-      const id = getProfileId();
+      const id = getOrCreateProfileId();
       const supabase = createBrowserSupabaseClient();
       const { error: saveError } = await supabase.from("profile").upsert(
         {
