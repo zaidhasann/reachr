@@ -29,6 +29,21 @@ const TECH_SYNONYMS = [
 type EmailStatus = keyof typeof EMAIL_STATUS_POINTS;
 type Reason = { points: number; text: string };
 
+export type ScoreBreakdown = {
+  contact_quality: number;
+  email_status: number;
+  india: number;
+  skill_overlap: number;
+  preferences: number;
+  stage_and_funding: number;
+};
+
+export type DetailedStartupScore = {
+  score: number;
+  reasons: string[];
+  breakdown: ScoreBreakdown;
+};
+
 function hasValue<T extends Record<string, number>>(
   values: T,
   key: string,
@@ -182,10 +197,29 @@ export function scoreStartup(
   profile: Profile,
   startup: Startup,
 ): { score: number; reasons: string[] } {
+  const { score, reasons } = scoreStartupDetailed(profile, startup);
+  return { score, reasons };
+}
+
+export function scoreStartupDetailed(
+  profile: Profile,
+  startup: Startup,
+): DetailedStartupScore {
   const reasons: Reason[] = [];
-  let score = 0;
-  const add = (points: number, text: string) => {
-    score += points;
+  const breakdown: ScoreBreakdown = {
+    contact_quality: 0,
+    email_status: 0,
+    india: 0,
+    skill_overlap: 0,
+    preferences: 0,
+    stage_and_funding: 0,
+  };
+  const add = (
+    category: keyof ScoreBreakdown,
+    points: number,
+    text: string,
+  ) => {
+    breakdown[category] += points;
     reasons.push({ points, text });
   };
 
@@ -198,7 +232,7 @@ export function scoreStartup(
         : contactQuality === "team"
           ? "This contact is listed as a team member."
           : "This is a general contact.";
-    add(contactPoints, contactReason);
+    add("contact_quality", contactPoints, contactReason);
   }
 
   const emailStatus = getEmailStatus(startup);
@@ -210,11 +244,15 @@ export function scoreStartup(
       invalid: "The email is marked invalid.",
       no_mx: "The email domain has no MX record.",
     };
-    add(EMAIL_STATUS_POINTS[emailStatus], statusReasons[emailStatus]);
+    add(
+      "email_status",
+      EMAIL_STATUS_POINTS[emailStatus],
+      statusReasons[emailStatus],
+    );
   }
 
   if (startup.is_india === true) {
-    add(15, "The startup is marked as based in India.");
+    add("india", 15, "The startup is marked as based in India.");
   }
 
   const skillMatches = getSkillMatches(profile, startup);
@@ -227,7 +265,7 @@ export function scoreStartup(
         text: `Your ${match.skill} skill appears in their ${match.source} as ${match.evidence}.`,
       });
     }
-    score += skillPoints;
+    breakdown.skill_overlap += skillPoints;
     reasons[reasons.length - 1].points += skillPoints - listedMatches.length * 9;
   }
 
@@ -237,6 +275,7 @@ export function scoreStartup(
   ]);
   if (sectorMatch) {
     add(
+      "preferences",
       10,
       `Your preferred sector ${sectorMatch.preference} appears in their startup details as ${sectorMatch.evidence}.`,
     );
@@ -245,6 +284,7 @@ export function scoreStartup(
   const cityMatch = getPreferenceMatch(profile.cities, [startup.location]);
   if (cityMatch) {
     add(
+      "preferences",
       5,
       `${cityMatch.evidence} matches one of your preferred cities.`,
     );
@@ -253,12 +293,14 @@ export function scoreStartup(
   const stageFit = getStageFit(profile, startup);
   if (stageFit && startup.stage) {
     add(
+      "stage_and_funding",
       2,
       `Your target role ${stageFit} may suit a ${startup.stage}-stage startup.`,
     );
   }
   if (isRecentFunding(startup.funding_date)) {
     add(
+      "stage_and_funding",
       3,
       `Their listed funding date, ${startup.funding_date?.trim()}, is within the last two years.`,
     );
@@ -268,7 +310,16 @@ export function scoreStartup(
     .sort((left, right) => Math.abs(right.points) - Math.abs(left.points))
     .map(({ text }) => text);
   return {
-    score: Math.max(0, Math.min(100, Math.round(score))),
+    score: Math.max(
+      0,
+      Math.min(
+        100,
+        Math.round(
+          Object.values(breakdown).reduce((total, points) => total + points, 0),
+        ),
+      ),
+    ),
     reasons: orderedReasons,
+    breakdown,
   };
 }

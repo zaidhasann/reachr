@@ -130,24 +130,6 @@ function displayCompany(startup: MatchStartup): string {
   return startup.company?.trim() || startup.name?.trim() || "Startup";
 }
 
-function getWebsiteUrl(value: string | null): string | null {
-  const website = value?.trim();
-  if (!website) return null;
-
-  try {
-    const url = new URL(
-      /^[a-z][a-z\d+.-]*:\/\//i.test(website)
-        ? website
-        : `https://${website}`,
-    );
-    return url.protocol === "http:" || url.protocol === "https:"
-      ? url.toString()
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 function MatchFilter({
   checked,
   label,
@@ -173,7 +155,7 @@ function MatchFilter({
 export default function MatchesPage() {
   const [matches, setMatches] = useState<MatchResult[]>([]);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [profileId, setProfileId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -184,6 +166,7 @@ export default function MatchesPage() {
     async function loadMatches() {
       try {
         const profileId = getOrCreateProfileId();
+        if (active) setProfileId(profileId);
         const response = await fetch(
           `/api/matches?profileId=${encodeURIComponent(profileId)}`,
           { signal: controller.signal },
@@ -361,8 +344,6 @@ export default function MatchesPage() {
             {visibleMatches.map((match) => {
               const { startup } = match;
               const company = displayCompany(startup);
-              const expanded = expandedId === startup.id;
-              const websiteUrl = getWebsiteUrl(startup.website);
               return (
                 <article
                   className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
@@ -410,74 +391,16 @@ export default function MatchesPage() {
                     </div>
                   </div>
 
-                  {expanded ? (
-                    <div className="mt-5 grid gap-4 border-t border-slate-100 pt-4 text-sm sm:grid-cols-2">
-                      {startup.what ? (
-                        <div className="sm:col-span-2">
-                          <h3 className="font-medium text-slate-800">
-                            Company overview
-                          </h3>
-                          <p className="mt-1 leading-6 text-slate-600">
-                            {startup.what}
-                          </p>
-                        </div>
-                      ) : null}
-                      {startup.sector ? (
-                        <p>
-                          <span className="font-medium text-slate-800">
-                            Sector:{" "}
-                          </span>
-                          <span className="text-slate-600">{startup.sector}</span>
-                        </p>
-                      ) : null}
-                      {startup.location ? (
-                        <p>
-                          <span className="font-medium text-slate-800">
-                            Location:{" "}
-                          </span>
-                          <span className="text-slate-600">{startup.location}</span>
-                        </p>
-                      ) : null}
-                      {startup.email ? (
-                        <p>
-                          <span className="font-medium text-slate-800">
-                            Contact email:{" "}
-                          </span>
-                          <span className="text-slate-600">{startup.email}</span>
-                          {startup.smtp_status ? (
-                            <span className="ml-2 text-xs text-slate-500">
-                              ({startup.smtp_status})
-                            </span>
-                          ) : null}
-                        </p>
-                      ) : null}
-                      {websiteUrl ? (
-                        <a
-                          className="font-medium text-accent hover:underline"
-                          href={websiteUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Visit company website
-                        </a>
-                      ) : null}
-                    </div>
-                  ) : null}
-
                   <div className="mt-5 flex flex-wrap gap-2">
-                    <button
+                    <Link
                       className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                      type="button"
-                      aria-expanded={expanded}
-                      onClick={() =>
-                        setExpandedId(expanded ? null : startup.id)
-                      }
+                      href={`/startup/${encodeURIComponent(startup.id)}?profileId=${encodeURIComponent(profileId)}`}
                     >
-                      {expanded ? "Hide" : "View"}
-                    </button>
+                      View
+                    </Link>
                     <Link
                       className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95"
-                      href={`/emails?startupId=${encodeURIComponent(startup.id)}`}
+                      href={`/startup/${encodeURIComponent(startup.id)}?profileId=${encodeURIComponent(profileId)}&draft=1`}
                     >
                       Draft email
                     </Link>

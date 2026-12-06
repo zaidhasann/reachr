@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isInvalidStartupEmail, scoreStartup } from "../src/lib/match";
+import {
+  isInvalidStartupEmail,
+  scoreStartup,
+  scoreStartupDetailed,
+} from "../src/lib/match";
 import type { Profile, Startup } from "../src/types";
 
 const profile: Profile = {
@@ -78,6 +82,15 @@ test("scores a startup from verified contact, fit, preferences, and recent fundi
   assert.ok(result.reasons.some((reason) => reason.includes("Next.js")));
   assert.ok(result.reasons.some((reason) => reason.includes("Bengaluru")));
   assert.ok(result.reasons.some((reason) => reason.includes("Seed")));
+
+  assert.deepEqual(scoreStartupDetailed(profile, startup).breakdown, {
+    contact_quality: 25,
+    email_status: 15,
+    india: 15,
+    skill_overlap: 25,
+    preferences: 15,
+    stage_and_funding: 5,
+  });
 });
 
 test("penalizes invalid addresses and marks no-MX addresses as invalid", () => {
@@ -97,7 +110,9 @@ test("penalizes invalid addresses and marks no-MX addresses as invalid", () => {
     cities: ["Bengaluru"],
   };
 
-  assert.equal(scoreStartup(preferenceProfile, invalid).score, 5);
+  const invalidScore = scoreStartupDetailed(preferenceProfile, invalid);
+  assert.equal(invalidScore.score, 5);
+  assert.equal(invalidScore.breakdown.email_status, -50);
   assert.ok(
     scoreStartup(preferenceProfile, invalid).reasons.includes(
       "The email is marked invalid.",

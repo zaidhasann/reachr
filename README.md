@@ -30,6 +30,8 @@ On `/profile`, upload a PDF to extract profile facts. Extraction is deterministi
 
 On `/matches`, compare every imported startup with the saved profile. Scores and reasons are written to `outreach`; filters can narrow the ranked list by location, contact type, score, and email status.
 
+On `/startup/[id]`, review company and contact details, see match reasons and score contributions, and mark the startup as skipped. Draft email opens an editable local preview using saved profile and startup facts; it does not send email.
+
 ## Scripts
 
 - `npm run dev` starts the local development server.
@@ -38,6 +40,7 @@ On `/matches`, compare every imported startup with the saved profile. Scores and
 - `npm run start` serves a production build.
 - `npm run test:profile` runs profile extraction and PDF upload tests.
 - `npm run test:match` runs startup ranking tests.
+- `npm run test:email-draft` checks the local fact-based email draft preview.
 - `npm run verify` checks MX records for unchecked startups and saves a report.
 
 ## Limitations

@@ -10,7 +10,8 @@
     "import": "tsx scripts/import.ts",
     "verify": "tsx scripts/verify.ts",
     "test:profile": "tsx --test tests/profile-extraction.test.ts",
-    "test:match": "tsx --test tests/match.test.ts"
+    "test:match": "tsx --test tests/match.test.ts",
+    "test:email-draft": "tsx --test tests/email-draft.test.ts"
   },
   "dependencies": {
     "@next/env": "^14.2.35",
