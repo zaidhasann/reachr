@@ -24,12 +24,15 @@ npx tsx scripts/import.ts data/sample-outreach.csv
 
 The importer prefers a worksheet named `Outreach`, upserts rows in batches of 50, and loads credentials from `.env.local`. The sample row is fictional and uses the reserved `example.com` domain. The `data/` directory is reserved for local project data, and private files matching `data/*.private.*` are ignored by Git.
 
+Run MX verification for unchecked startups with `npm run verify`. It checks DNS MX records only; recipient-level SMTP RCPT and catch-all probes are not performed, so addresses with MX records remain `unknown`. The report is saved to `data/verify-report.json`, and its hit rate measures the share of rows with MX records. Port 25 is often blocked on home networks and cloud hosts.
+
 ## Scripts
 
 - `npm run dev` starts the local development server.
 - `npm run lint` runs the Next.js ESLint checks.
 - `npm run build` creates a production build.
 - `npm run start` serves a production build.
+- `npm run verify` checks MX records for unchecked startups and saves a report.
 
 ## Limitations
 
