@@ -4,6 +4,10 @@ import {
   extractDeterministicProfile,
   mergeGroundedOllamaProfile,
 } from "../src/lib/profile-extraction";
+import {
+  GET as getProfile,
+  POST as saveProfile,
+} from "../src/app/api/profile/route";
 import { POST as parseProfile } from "../src/app/api/profile/parse/route";
 
 const cv = [
@@ -58,6 +62,31 @@ function makePdf(lines: string[]): Buffer {
   return Buffer.from(pdf, "ascii");
 }
 
+function validProfilePayload(): Record<string, unknown> {
+  return {
+    id: "00000000-0000-4000-8000-000000000001",
+    full_name: "Test User",
+    email: "test@example.com",
+    education: [{ institution: "Example College", degree: "BSc", years: "2020" }],
+    experience: [{ company: "Example Co", role: "Engineer", dates: "2021" }],
+    projects: [{ name: "Example Project", description: "A test project." }],
+    target_roles: ["Engineer"],
+    preferred_sectors: ["Technology"],
+    cities: ["Bengaluru"],
+    skills: ["TypeScript"],
+    interests: ["Startups"],
+    raw_text: "CV text",
+  };
+}
+
+function profileRequest(payload: unknown): Request {
+  return new Request("http://localhost/api/profile", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
 test("extracts profile facts from CV sections without adding details", () => {
   const facts = extractDeterministicProfile(cv);
 
@@ -79,6 +108,37 @@ test("extracts profile facts from CV sections without adding details", () => {
   });
   assert.deepEqual(facts.skills, ["TypeScript", "Python", "React"]);
   assert.deepEqual(facts.interests, ["Climate tech", "hiking"]);
+});
+
+test("profile API rejects invalid IDs and malformed profile fields", async () => {
+  const invalidGet = await getProfile(
+    new Request("http://localhost/api/profile?id=invalid"),
+  );
+  assert.equal(invalidGet.status, 400);
+
+  const invalidId = await saveProfile(
+    profileRequest({ ...validProfilePayload(), id: "invalid" }),
+  );
+  assert.equal(invalidId.status, 400);
+
+  const invalidArray = await saveProfile(
+    profileRequest({ ...validProfilePayload(), skills: ["TypeScript", 42] }),
+  );
+  assert.equal(invalidArray.status, 400);
+  assert.deepEqual(await invalidArray.json(), {
+    error: "skills[1] must be text.",
+  });
+
+  const overlongProject = await saveProfile(
+    profileRequest({
+      ...validProfilePayload(),
+      projects: [{ name: "x".repeat(501), description: "" }],
+    }),
+  );
+  assert.equal(overlongProject.status, 400);
+  assert.deepEqual(await overlongProject.json(), {
+    error: "projects[0].name must be 500 characters or fewer.",
+  });
 });
 
 test("groups project headings, technology stacks, and wrapped bullet descriptions", () => {

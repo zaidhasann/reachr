@@ -67,7 +67,6 @@ your browser workspace, Reachr asks before replacing it with the demo profile.
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser Supabase client key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-side Supabase access; never expose or commit it |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional SMTP transport for test emails |
 | `TEST_RECIPIENT` | The only permitted email destination |

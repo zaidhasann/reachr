@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Toast from "@/components/toast";
-import { createBrowserSupabaseClient } from "@/lib/supabase";
 import { getOrCreateProfileId } from "@/lib/profile-id";
 import type {
   EducationFact,
@@ -103,6 +102,33 @@ function profileToForm(profile: Profile): ProfileForm {
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === "string";
+}
+
+function isNullableArray(value: unknown): boolean {
+  return value === null || Array.isArray(value);
+}
+
+function isProfile(value: unknown): value is Profile {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    isNullableString(value.full_name) &&
+    isNullableString(value.email) &&
+    isNullableArray(value.education) &&
+    isNullableArray(value.experience) &&
+    isNullableArray(value.projects) &&
+    isNullableArray(value.target_roles) &&
+    isNullableArray(value.preferred_sectors) &&
+    isNullableArray(value.cities) &&
+    isNullableArray(value.skills) &&
+    isNullableArray(value.interests) &&
+    isNullableString(value.raw_text) &&
+    isNullableString(value.created_at)
+  );
 }
 
 function isExtractedFacts(value: unknown): value is ExtractedProfileFacts {
@@ -206,15 +232,26 @@ export default function ProfilePage() {
     async function loadProfile() {
       try {
         const id = getOrCreateProfileId();
-        const supabase = createBrowserSupabaseClient();
-        const { data, error: loadError } = await supabase
-          .from("profile")
-          .select("*")
-          .eq("id", id)
-          .maybeSingle();
-
-        if (loadError) throw loadError;
-        if (active && data) setForm(profileToForm(data));
+        const response = await fetch(
+          `/api/profile?id=${encodeURIComponent(id)}`,
+          { cache: "no-store" },
+        );
+        const result: unknown = await response.json();
+        if (!response.ok) {
+          throw new Error(
+            isRecord(result) && typeof result.error === "string"
+              ? result.error
+              : "Could not load your saved profile. You can still add facts and try again.",
+          );
+        }
+        if (
+          !isRecord(result) ||
+          !("profile" in result) ||
+          (result.profile !== null && !isProfile(result.profile))
+        ) {
+          throw new Error("The profile API returned an unexpected response.");
+        }
+        if (active && result.profile) setForm(profileToForm(result.profile));
       } catch (loadError) {
         if (active) {
           setError(
@@ -340,9 +377,10 @@ export default function ProfilePage() {
     setSaving(true);
     try {
       const id = getOrCreateProfileId();
-      const supabase = createBrowserSupabaseClient();
-      const { error: saveError } = await supabase.from("profile").upsert(
-        {
+      const response = await fetch("/api/profile", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
           id,
           full_name: form.full_name.trim() || null,
           email: form.email.trim().toLowerCase() || null,
@@ -355,10 +393,19 @@ export default function ProfilePage() {
           skills: form.skills,
           interests: form.interests,
           raw_text: form.raw_text || null,
-        },
-        { onConflict: "id" },
-      );
-      if (saveError) throw saveError;
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          isRecord(result) && typeof result.error === "string"
+            ? result.error
+            : "Could not save your profile.",
+        );
+      }
+      if (!isRecord(result) || result.ok !== true) {
+        throw new Error("The profile API returned an unexpected response.");
+      }
       setSuccess("Your confirmed profile has been saved.");
     } catch (saveError) {
       setError(readError(saveError, "Could not save your profile."));
