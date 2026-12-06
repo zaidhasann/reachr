@@ -56,7 +56,7 @@ export default function SeedButton() {
   return (
     <div>
       <button
-        className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
+        className="rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:border-pink-300 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300 disabled:opacity-60"
         type="button"
         disabled={loading}
         onClick={() => void loadSample(false)}

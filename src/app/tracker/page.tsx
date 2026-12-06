@@ -244,7 +244,7 @@ export default function TrackerPage() {
     <div className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-3xl">
-          <p className="text-sm font-semibold tracking-wide text-accent">
+          <p className="text-sm font-semibold tracking-wide text-fire">
             Outreach tracker
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -292,7 +292,7 @@ export default function TrackerPage() {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-accent"
+                  className="h-full rounded-full bg-fire-gradient"
                   style={{
                     width: `${
                       summary.total > 0
@@ -324,7 +324,7 @@ export default function TrackerPage() {
           {error}
           {error.includes("Supabase") ? (
             <Link
-              className="ml-1 font-semibold text-accent hover:underline"
+              className="ml-1 font-semibold text-fire hover:underline"
               href="/"
             >
               Return home
@@ -366,7 +366,7 @@ export default function TrackerPage() {
               Find a startup match to create your first record.
             </p>
             <Link
-              className="mt-4 inline-flex rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:brightness-95"
+              className="mt-4 inline-flex rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 hover:brightness-95"
               href="/matches"
             >
               View matches
@@ -404,7 +404,7 @@ export default function TrackerPage() {
                       <td className="py-4 pr-4">
                         {row.startup_id ? (
                           <Link
-                            className="font-semibold text-slate-900 hover:text-accent"
+                            className="font-semibold text-slate-900 hover:text-fire"
                             href={`/startup/${encodeURIComponent(row.startup_id)}`}
                           >
                             {company}

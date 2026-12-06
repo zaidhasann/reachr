@@ -120,7 +120,7 @@ export default async function EmailPage({
   return (
     <div className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
       <header className="mb-7 max-w-3xl">
-        <p className="text-sm font-semibold tracking-wide text-accent">
+        <p className="text-sm font-semibold tracking-wide text-fire">
           Review your draft
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">

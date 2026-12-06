@@ -93,7 +93,7 @@ function ExternalLink({
       </dt>
       <dd className="mt-1 text-sm leading-6">
         <a
-          className="break-all font-medium text-accent hover:underline"
+          className="break-all font-medium text-fire hover:underline"
           href={href}
           target="_blank"
           rel="noreferrer"
@@ -134,7 +134,7 @@ function Breakdown({ values }: { values: ScoreBreakdown }) {
             >
               <div
                 className={`h-full rounded-full ${
-                  negative ? "bg-red-500" : "bg-accent"
+                  negative ? "bg-red-500" : "bg-fire-gradient"
                 }`}
                 style={{ width: `${width}%` }}
               />
@@ -244,7 +244,7 @@ export default async function StartupPage({
   return (
     <div className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
       <Link
-        className="text-sm font-medium text-accent hover:underline"
+        className="text-sm font-medium text-fire hover:underline"
         href="/matches"
       >
         ← Back to matches
@@ -252,7 +252,7 @@ export default async function StartupPage({
 
       <header className="mt-6 flex flex-wrap items-start justify-between gap-5">
         <div>
-          <p className="text-sm font-semibold tracking-wide text-accent">
+          <p className="text-sm font-semibold tracking-wide text-fire">
             Startup details
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -263,8 +263,8 @@ export default async function StartupPage({
             {startup.sector ? ` · ${startup.sector}` : ""}
           </p>
         </div>
-        <div className="rounded-2xl border border-accent/10 bg-accent/5 px-5 py-3 text-center">
-          <p className="text-3xl font-semibold text-accent">
+        <div className="rounded-2xl border border-fuchsia-200 bg-fire-soft px-5 py-3 text-center">
+          <p className="text-3xl font-semibold text-fire">
             {score === null ? "—" : Math.round(score)}
           </p>
           <p className="text-xs font-medium text-slate-600">match score / 100</p>
@@ -294,7 +294,7 @@ export default async function StartupPage({
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-sm">
               {websiteUrl ? (
                 <a
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium text-fire hover:underline"
                   href={websiteUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -304,7 +304,7 @@ export default async function StartupPage({
               ) : null}
               {linkedinUrl ? (
                 <a
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium text-fire hover:underline"
                   href={linkedinUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -314,7 +314,7 @@ export default async function StartupPage({
               ) : null}
               {careersUrl ? (
                 <a
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium text-fire hover:underline"
                   href={careersUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -352,7 +352,7 @@ export default async function StartupPage({
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-fire-gradient"
                     />
                     {reason}
                   </li>

@@ -246,7 +246,7 @@ export default function MatchesPage() {
   return (
     <div className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
       <header className="mb-8 max-w-3xl">
-        <p className="text-sm font-semibold tracking-wide text-accent">
+        <p className="text-sm font-semibold tracking-wide text-fire">
           Startup matches
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -263,7 +263,7 @@ export default function MatchesPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-slate-900">Filters</h2>
             <button
-              className="text-xs font-medium text-accent hover:underline"
+              className="text-xs font-medium text-fire hover:underline"
               type="button"
               onClick={() => setFilters(DEFAULT_FILTERS)}
             >
@@ -323,7 +323,7 @@ export default function MatchesPage() {
               <p>{error}</p>
               {error.includes("Save a profile") ? (
                 <Link
-                  className="mt-3 inline-flex font-semibold text-accent hover:underline"
+                  className="mt-3 inline-flex font-semibold text-fire hover:underline"
                   href="/profile"
                 >
                   Go to your profile
@@ -345,7 +345,7 @@ export default function MatchesPage() {
                 Import startup rows to see how they compare with your profile.
               </p>
               <Link
-                className="mt-4 inline-flex rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="mt-4 inline-flex rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 href="/"
               >
                 Load sample data
@@ -404,8 +404,8 @@ export default function MatchesPage() {
                           "No specific profile matches were found."}
                       </p>
                     </div>
-                    <div className="flex min-w-20 flex-col items-center rounded-xl bg-accent/5 px-4 py-3 text-center">
-                      <span className="text-2xl font-semibold text-accent">
+                    <div className="flex min-w-20 flex-col items-center rounded-xl bg-fire-soft px-4 py-3 text-center">
+                      <span className="text-2xl font-semibold text-fire">
                         {match.score}
                       </span>
                       <span className="text-xs font-medium text-slate-600">
@@ -422,7 +422,7 @@ export default function MatchesPage() {
                       View
                     </Link>
                     <Link
-                      className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95"
+                      className="rounded-xl bg-fire-gradient px-4 py-2 text-sm font-semibold text-slate-900 transition hover:brightness-95"
                       href={`/emails/${encodeURIComponent(match.outreach_id)}?profileId=${encodeURIComponent(profileId)}`}
                     >
                       Draft email

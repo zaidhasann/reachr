@@ -409,7 +409,7 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
       <header className="mb-8 max-w-3xl">
-        <p className="text-sm font-semibold tracking-wide text-accent">
+        <p className="text-sm font-semibold tracking-wide text-fire">
           Your profile
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -466,7 +466,7 @@ export default function ProfilePage() {
                 <p className="truncate text-xs text-slate-500">{selectedFile}</p>
               ) : null}
               <button
-                className="inline-flex w-full items-center justify-center rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-fire-gradient px-4 py-3 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
                 type="submit"
                 disabled={parsing}
               >
@@ -542,7 +542,7 @@ export default function ProfilePage() {
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-slate-900">Education</h3>
                 <button
-                  className="text-sm font-medium text-accent hover:underline"
+                  className="text-sm font-medium text-fire hover:underline"
                   type="button"
                   onClick={addEducation}
                 >
@@ -600,7 +600,7 @@ export default function ProfilePage() {
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-slate-900">Experience</h3>
                 <button
-                  className="text-sm font-medium text-accent hover:underline"
+                  className="text-sm font-medium text-fire hover:underline"
                   type="button"
                   onClick={addExperience}
                 >
@@ -658,7 +658,7 @@ export default function ProfilePage() {
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold text-slate-900">Projects</h3>
                 <button
-                  className="text-sm font-medium text-accent hover:underline"
+                  className="text-sm font-medium text-fire hover:underline"
                   type="button"
                   onClick={addProject}
                 >
@@ -758,8 +758,8 @@ export default function ProfilePage() {
               </details>
             ) : null}
 
-            <section className="rounded-xl border border-accent/20 bg-accent/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-accent">
+            <section className="rounded-xl border border-fuchsia-200 bg-fire-soft p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-fire">
                 Step 3
               </p>
               <h3 className="mt-1 text-base font-semibold text-slate-900">
@@ -779,7 +779,7 @@ export default function ProfilePage() {
                 <span>I reviewed these facts and confirm they are accurate.</span>
               </label>
               <button
-                className="mt-4 inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 inline-flex items-center justify-center rounded-xl bg-fire-gradient px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                 type="button"
                 disabled={!confirmed || saving}
                 onClick={() => void saveProfile()}

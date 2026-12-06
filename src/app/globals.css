@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light;
-  background: #f7f8fa;
+  background: #fbf7f2;
   color: #20232b;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -17,7 +17,10 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #f7f8fa;
+  background:
+    radial-gradient(50rem 26rem at 4% -8%, rgb(250 204 21 / 10%), transparent 72%),
+    radial-gradient(42rem 28rem at 98% 20%, rgb(217 70 239 / 8%), transparent 72%),
+    #fbf7f2;
 }
 
 a {
@@ -36,6 +39,36 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid #be185d;
   outline-offset: 2px;
+}
+
+@layer utilities {
+  .text-fire {
+    background-image: linear-gradient(
+      110deg,
+      #a16207 0%,
+      #c2410c 28%,
+      #be185d 65%,
+      #5b21b6 100%
+    );
+    background-clip: text;
+    color: transparent;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-fire-bright {
+    background-image: linear-gradient(
+      110deg,
+      #ffdf2b 0%,
+      #ff9026 30%,
+      #f3418c 65%,
+      #a46bf5 100%
+    );
+    background-clip: text;
+    color: transparent;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }

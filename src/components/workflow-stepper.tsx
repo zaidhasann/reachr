@@ -24,9 +24,9 @@ export default function WorkflowStepper() {
   return (
     <nav
       aria-label="Outreach workflow"
-      className="border-b border-slate-200 bg-slate-50"
+      className="border-b border-white/10 bg-[#15121c]"
     >
-      <ol className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-5 py-3 sm:px-10">
+      <ol className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-5 py-3 sm:px-8">
         {STEPS.map((step, index) => {
           const current = index === active;
           const complete = active >= 0 && index < active;
@@ -35,10 +35,10 @@ export default function WorkflowStepper() {
               <Link
                 className={`flex min-w-max items-center gap-2 rounded-xl px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-w-0 ${
                   current
-                    ? "bg-white font-semibold text-accent shadow-sm"
+                    ? "bg-white/10 font-semibold text-fire-bright shadow-sm ring-1 ring-white/10"
                     : complete
-                      ? "text-slate-700 hover:bg-white"
-                      : "text-slate-500 hover:bg-white hover:text-slate-700"
+                      ? "text-amber-200 hover:bg-white/5"
+                      : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
                 }`}
                 href={step.href}
                 aria-current={current ? "step" : undefined}
@@ -46,10 +46,10 @@ export default function WorkflowStepper() {
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                     current
-                      ? "bg-accent text-white"
+                      ? "bg-fire-gradient text-slate-900 shadow-[0_0_18px_rgba(236,72,153,0.3)]"
                       : complete
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-slate-200 text-slate-600"
+                        ? "bg-gradient-to-br from-amber-300 via-pink-400 to-violet-400 text-slate-900"
+                        : "bg-white/10 text-slate-400"
                   }`}
                 >
                   {step.number}

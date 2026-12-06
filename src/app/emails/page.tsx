@@ -83,7 +83,7 @@ export default function EmailsPage() {
   return (
     <div className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
       <header className="mb-8 max-w-3xl">
-        <p className="text-sm font-semibold tracking-wide text-accent">
+        <p className="text-sm font-semibold tracking-wide text-fire">
           Email review
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -122,7 +122,7 @@ export default function EmailsPage() {
             facts.
           </p>
           <Link
-            className="mt-5 inline-flex rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:brightness-95"
+            className="mt-5 inline-flex rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 hover:brightness-95"
             href="/matches"
           >
             View matches
@@ -134,7 +134,7 @@ export default function EmailsPage() {
           {rows.map((row) => (
             <Link
               key={row.id}
-              className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-accent/40 hover:shadow-md"
+              className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-pink-300 hover:shadow-md"
               href={`/emails/${encodeURIComponent(row.id)}?profileId=${encodeURIComponent(profileId)}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">

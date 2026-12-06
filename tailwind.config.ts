@@ -13,7 +13,13 @@ const config: Config = {
         sans: ["var(--font-inter)", ...defaultTheme.fontFamily.sans],
       },
       colors: {
-        accent: "#c2410c",
+        accent: "#be185d",
+      },
+      backgroundImage: {
+        "fire-gradient":
+          "linear-gradient(110deg, #ffdf2b 0%, #ff9026 30%, #f3418c 65%, #a46bf5 100%)",
+        "fire-soft":
+          "linear-gradient(110deg, #fef3c7 0%, #ffedd5 34%, #fce7f3 68%, #ede9fe 100%)",
       },
     },
   },
