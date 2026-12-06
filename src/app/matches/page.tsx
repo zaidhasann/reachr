@@ -400,7 +400,7 @@ export default function MatchesPage() {
                     </Link>
                     <Link
                       className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95"
-                      href={`/startup/${encodeURIComponent(startup.id)}?profileId=${encodeURIComponent(profileId)}&draft=1`}
+                      href={`/emails/${encodeURIComponent(match.outreach_id)}?profileId=${encodeURIComponent(profileId)}`}
                     >
                       Draft email
                     </Link>

@@ -30,7 +30,7 @@ On `/profile`, upload a PDF to extract profile facts. Extraction is deterministi
 
 On `/matches`, compare every imported startup with the saved profile. Scores and reasons are written to `outreach`; filters can narrow the ranked list by location, contact type, score, and email status.
 
-On `/startup/[id]`, review company and contact details, see match reasons and score contributions, and mark the startup as skipped. Draft email opens an editable local preview using saved profile and startup facts; it does not send email.
+On `/startup/[id]`, review company and contact details, see match reasons and score contributions, and mark the startup as skipped. Draft email opens the editable review at `/emails/[outreachId]`; generated copy uses only saved profile and startup facts.
 
 ## Scripts
 
@@ -45,4 +45,4 @@ On `/startup/[id]`, review company and contact details, see match reasons and sc
 
 ## Limitations
 
-Email sending is not implemented. No email may be sent to a startup; if test sending is implemented, the only permitted recipient is `TEST_RECIPIENT`.
+Only explicit test sends to `TEST_RECIPIENT` are supported. The API ignores client-provided recipients and rejects a test recipient that matches the startup contact. No email may ever be sent to a startup.

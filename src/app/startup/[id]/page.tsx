@@ -5,7 +5,6 @@ import {
   scoreStartupDetailed,
   type ScoreBreakdown,
 } from "@/lib/match";
-import type { EmailDraftFacts } from "@/lib/email-draft";
 import { isProfileId, isUuid } from "@/lib/profile-id";
 import { createServerSupabaseClient } from "@/lib/supabase";
 import type { Json, Profile } from "@/types";
@@ -14,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 type StartupPageProps = {
   params: { id: string };
-  searchParams: { profileId?: string | string[]; draft?: string | string[] };
+  searchParams: { profileId?: string | string[] };
 };
 
 const BREAKDOWN_ITEMS: Array<{
@@ -196,7 +195,7 @@ export default async function StartupPage({
 
   const { data: outreach, error: outreachError } = await supabase
     .from("outreach")
-    .select("score,reasons")
+    .select("id,score,reasons")
     .eq("startup_id", startup.id)
     .order("updated_at", { ascending: false })
     .order("id", { ascending: true })
@@ -239,21 +238,8 @@ export default async function StartupPage({
   const websiteUrl = externalUrl(startup.website);
   const linkedinUrl = externalUrl(startup.linkedin_company_url);
   const careersUrl = externalUrl(startup.careers_url);
-  const draftFacts: EmailDraftFacts | null = profile
-    ? {
-        company,
-        founderName: startup.founder_full_name,
-        fullName: profile.full_name,
-        targetRoles: profile.target_roles ?? [],
-        skills: profile.skills ?? [],
-        experience: profile.experience ?? [],
-        projects: profile.projects ?? [],
-        what: startup.what,
-      }
-    : null;
-  const draftRequested = Array.isArray(searchParams.draft)
-    ? searchParams.draft[0] === "1"
-    : searchParams.draft === "1";
+  const validProfileId =
+    queryProfileId && isProfileId(queryProfileId) ? queryProfileId : null;
 
   return (
     <div className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
@@ -413,8 +399,8 @@ export default async function StartupPage({
             </p>
             <StartupActions
               startupId={startup.id}
-              draftFacts={draftFacts}
-              initialDraftOpen={draftRequested}
+              outreachId={outreach?.id ?? null}
+              profileId={validProfileId}
             />
           </section>
         </aside>

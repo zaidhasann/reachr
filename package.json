@@ -11,12 +11,13 @@
     "verify": "tsx scripts/verify.ts",
     "test:profile": "tsx --test tests/profile-extraction.test.ts",
     "test:match": "tsx --test tests/match.test.ts",
-    "test:email-draft": "tsx --test tests/email-draft.test.ts"
+    "test:email": "tsx --test tests/email.test.ts"
   },
   "dependencies": {
     "@next/env": "^14.2.35",
     "@supabase/supabase-js": "^2.120.0",
     "next": "14.2.35",
+    "nodemailer": "^10.6.3",
     "pdf-parse": "^2.4.5",
     "react": "^18",
     "react-dom": "^18",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^8",
