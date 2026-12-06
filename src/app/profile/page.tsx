@@ -70,6 +70,10 @@ function isProjectFact(value: unknown): value is ProjectFact {
   );
 }
 
+function hasProjectContent(project: ProjectFact): boolean {
+  return Boolean(project.name.trim() || project.description.trim());
+}
+
 function isString(value: unknown): value is string {
   return typeof value === "string";
 }
@@ -87,7 +91,7 @@ function profileToForm(profile: Profile): ProfileForm {
     email: profile.email ?? "",
     education: readArray(profile.education, isEducationFact),
     experience: readArray(profile.experience, isExperienceFact),
-    projects: readArray(profile.projects, isProjectFact),
+    projects: readArray(profile.projects, isProjectFact).filter(hasProjectContent),
     target_roles: readArray(profile.target_roles, isString),
     preferred_sectors: readArray(profile.preferred_sectors, isString),
     cities: readArray(profile.cities, isString),
@@ -344,7 +348,7 @@ export default function ProfilePage() {
           email: form.email.trim().toLowerCase() || null,
           education: form.education,
           experience: form.experience,
-          projects: form.projects,
+          projects: form.projects.filter(hasProjectContent),
           target_roles: form.target_roles,
           preferred_sectors: form.preferred_sectors,
           cities: form.cities,
