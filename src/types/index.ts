@@ -6,6 +6,23 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
+export type EducationFact = {
+  institution: string;
+  degree: string;
+  years: string;
+};
+
+export type ExperienceFact = {
+  company: string;
+  role: string;
+  dates: string;
+};
+
+export type ProjectFact = {
+  name: string;
+  description: string;
+};
+
 export type Startup = {
   id: string;
   name: string | null;
@@ -45,9 +62,12 @@ export type Profile = {
   id: string;
   full_name: string | null;
   email: string | null;
-  education: Json | null;
-  experience: Json | null;
-  projects: Json | null;
+  education: EducationFact[] | null;
+  experience: ExperienceFact[] | null;
+  projects: ProjectFact[] | null;
+  target_roles: string[] | null;
+  preferred_sectors: string[] | null;
+  cities: string[] | null;
   skills: string[] | null;
   interests: string[] | null;
   raw_text: string | null;

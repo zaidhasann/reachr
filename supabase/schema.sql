@@ -1,4 +1,4 @@
-create table public.startups (
+create table if not exists public.startups (
   id uuid primary key default gen_random_uuid(),
   name text,
   email text,
@@ -34,20 +34,28 @@ create table public.startups (
   unique (domain, email)
 );
 
-create table public.profile (
+create table if not exists public.profile (
   id uuid primary key,
   full_name text,
   email text,
   education jsonb,
   experience jsonb,
   projects jsonb,
+  target_roles text[],
+  preferred_sectors text[],
+  cities text[],
   skills text[],
   interests text[],
   raw_text text,
   created_at timestamptz default now()
 );
 
-create table public.outreach (
+alter table public.profile
+  add column if not exists target_roles text[],
+  add column if not exists preferred_sectors text[],
+  add column if not exists cities text[];
+
+create table if not exists public.outreach (
   id uuid primary key,
   startup_id uuid references public.startups (id),
   subject text,

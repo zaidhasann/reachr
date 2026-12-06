@@ -12,7 +12,7 @@ Reachr helps job-seekers research Indian startups and organize thoughtful cold-e
 
 ## Env vars
 
-See `.env.example` for the Supabase, SMTP, and test-recipient environment variable names. Keep credentials in `.env.local`; never commit secrets. The service-role key must only be used by server-side code.
+See `.env.example` for Supabase, SMTP, test-recipient, and optional local Ollama settings. Keep credentials in `.env.local`; never commit secrets. The service-role key must only be used by server-side code. Ollama is optional and is only called when `OLLAMA_URL` is set.
 
 ## Data
 
@@ -26,12 +26,15 @@ The importer prefers a worksheet named `Outreach`, upserts rows in batches of 50
 
 Run MX verification for unchecked startups with `npm run verify`. It checks DNS MX records only; recipient-level SMTP RCPT and catch-all probes are not performed, so addresses with MX records remain `unknown`. The report is saved to `data/verify-report.json`, and its hit rate measures the share of rows with MX records. Port 25 is often blocked on home networks and cloud hosts.
 
+On `/profile`, upload a PDF to extract profile facts. Extraction is deterministic by default; an optional local Ollama model can improve extraction when configured. Review and confirm the facts before saving.
+
 ## Scripts
 
 - `npm run dev` starts the local development server.
 - `npm run lint` runs the Next.js ESLint checks.
 - `npm run build` creates a production build.
 - `npm run start` serves a production build.
+- `npm run test:profile` runs profile extraction and PDF upload tests.
 - `npm run verify` checks MX records for unchecked startups and saves a report.
 
 ## Limitations
