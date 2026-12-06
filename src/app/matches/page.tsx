@@ -130,6 +130,25 @@ function displayCompany(startup: MatchStartup): string {
   return startup.company?.trim() || startup.name?.trim() || "Startup";
 }
 
+function LoadingMatchCards() {
+  return (
+    <div className="space-y-4" aria-label="Loading matches" role="status">
+      {[0, 1, 2].map((item) => (
+        <div
+          key={item}
+          className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
+        >
+          <div className="h-5 w-48 rounded bg-slate-200" />
+          <div className="mt-3 h-4 w-64 max-w-full rounded bg-slate-100" />
+          <div className="mt-6 h-16 rounded-xl bg-slate-100" />
+          <div className="mt-5 h-9 w-36 rounded-xl bg-slate-100" />
+        </div>
+      ))}
+      <span className="sr-only">Calculating profile matches…</span>
+    </div>
+  );
+}
+
 function MatchFilter({
   checked,
   label,
@@ -314,9 +333,7 @@ export default function MatchesPage() {
           ) : null}
 
           {loading ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
-              Calculating profile matches…
-            </div>
+            <LoadingMatchCards />
           ) : null}
 
           {!loading && !error && matches.length === 0 ? (
@@ -327,6 +344,12 @@ export default function MatchesPage() {
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Import startup rows to see how they compare with your profile.
               </p>
+              <Link
+                className="mt-4 inline-flex rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                href="/"
+              >
+                Load sample data
+              </Link>
             </div>
           ) : null}
 

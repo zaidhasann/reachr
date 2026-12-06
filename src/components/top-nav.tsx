@@ -18,12 +18,15 @@ export default function TopNav() {
         >
           reachr<span className="text-accent">.</span>
         </Link>
-        <nav aria-label="Main navigation" className="flex items-center gap-1">
+        <nav
+          aria-label="Main navigation"
+          className="flex max-w-[calc(100vw-120px)] items-center gap-1 overflow-x-auto"
+        >
           {navItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="rounded-full px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:px-4"
+              className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-4"
             >
               {item.label}
             </Link>

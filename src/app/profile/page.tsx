@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Toast from "@/components/toast";
 import { createBrowserSupabaseClient } from "@/lib/supabase";
 import { getOrCreateProfileId } from "@/lib/profile-id";
 import type {
@@ -420,20 +421,18 @@ export default function ProfilePage() {
         </p>
       </header>
 
-      {error ? (
-        <div
-          role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          {error}
-        </div>
-      ) : null}
-      {success ? (
-        <div
-          role="status"
-          className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          {success}
+      {error || success ? (
+        <div className="fixed bottom-5 right-5 z-50 flex w-[min(100%-2.5rem,28rem)] flex-col gap-2">
+          {error ? (
+            <Toast kind="error" message={error} onDismiss={() => setError("")} />
+          ) : null}
+          {success ? (
+            <Toast
+              kind="success"
+              message={success}
+              onDismiss={() => setSuccess("")}
+            />
+          ) : null}
         </div>
       ) : null}
 
@@ -503,11 +502,27 @@ export default function ProfilePage() {
                 Edit your profile
               </h2>
             </div>
-            {loadingProfile ? (
-              <span className="text-sm text-slate-500">Loading saved profile…</span>
-            ) : null}
           </div>
 
+          {loadingProfile ? (
+            <div
+              className="space-y-5 pt-6"
+              aria-label="Loading saved profile"
+              role="status"
+            >
+              <span className="sr-only">Loading saved profile…</span>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+                <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+              </div>
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-28 animate-pulse rounded-xl bg-slate-100"
+                />
+              ))}
+            </div>
+          ) : (
           <div className="space-y-7 pt-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
@@ -773,6 +788,7 @@ export default function ProfilePage() {
               </button>
             </section>
           </div>
+          )}
         </section>
       </div>
     </div>

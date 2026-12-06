@@ -1,53 +1,154 @@
 # Reachr
 
+Reachr is a demo cold-outreach workspace for job-seekers researching Indian
+startups. It helps organize a confirmed candidate profile, rank startup matches,
+review grounded email drafts, and track follow-ups.
+
 ## What it does
 
-Reachr helps job-seekers research Indian startups and organize thoughtful cold-email outreach.
+- Extracts profile facts from a text-based PDF CV, then lets you edit and confirm
+  them before saving.
+- Imports startup contacts from `.xlsx` and `.csv` sheets and ranks them against
+  profile skills, preferences, and location.
+- Generates editable email drafts using only confirmed profile facts and facts
+  present in the startup row.
+- Tracks drafts and outreach statuses, notes, and follow-ups.
+- Includes fictional sample data for trying the workflow.
+
+## Architecture
+
+```text
+Browser: Profile -> Matches -> Review -> Track
+   |          |          |         |
+   +----------+----------+---------+--> Next.js App Router
+                                         |--> deterministic parsing, matching, email generation
+                                         |--> Supabase Postgres (server routes use service role)
+                                         `--> SMTP test send -> TEST_RECIPIENT only
+
+scripts/import.ts  -> Supabase startups
+scripts/verify.ts  -> MX lookup -> Supabase status updates + data/verify-report.json
+```
 
 ## Setup
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local` and fill in the values you need.
-3. Start the development server with `npm run dev`.
+1. Install Node.js and dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a Supabase project. In its SQL editor, run
+   [`supabase/schema.sql`](./supabase/schema.sql).
+3. Copy `.env.example` to `.env.local` and add your Supabase URL, anon key, and
+   service-role key. Keep `.env.local` private; it is ignored by Git.
+4. Optionally add SMTP settings and set `TEST_RECIPIENT` to an inbox you
+   control. Test sending is unavailable until all required SMTP variables and
+   `TEST_RECIPIENT` are configured.
+5. Import a startup file and check MX records if desired:
+
+   ```bash
+   npm run import -- data/sample-outreach.csv
+   npm run verify
+   ```
+
+6. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+Open `http://localhost:3000`. To try the workflow without importing manually,
+select **Load sample data** on the landing page. It uses fictional candidate
+details and a reserved `example.com` contact. If a profile already exists in
+your browser workspace, Reachr asks before replacing it with the demo profile.
 
 ## Env vars
 
-See `.env.example` for Supabase, SMTP, test-recipient, and optional local Ollama settings. Keep credentials in `.env.local`; never commit secrets. The service-role key must only be used by server-side code. Ollama is optional and is only called when `OLLAMA_URL` is set.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser Supabase client key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side Supabase access; never expose or commit it |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional SMTP transport for test emails |
+| `TEST_RECIPIENT` | The only permitted email destination |
+| `OLLAMA_URL` | Optional local Ollama endpoint for profile extraction |
+| `OLLAMA_MODEL` | Optional local model name |
+
+Never put credentials in source files or commit `.env.local`. No paid APIs are
+required.
 
 ## Data
 
-Run `supabase/schema.sql` in the Supabase SQL editor to create the demo tables. Row-level security is disabled for this demo; enable it and add policies before production use. Import an `.xlsx` or `.csv` sheet with:
+`data/sample-outreach.csv` contains a fictional sample row using `example.com`.
+The importer accepts `.xlsx` or `.csv`, prefers a worksheet named `Outreach`,
+normalizes values, removes duplicate `(domain, email)` pairs, and upserts in
+batches of 50.
 
-```bash
-npx tsx scripts/import.ts data/sample-outreach.csv
-```
+`scripts/verify.ts` checks DNS MX records for unchecked startups, limits
+concurrency, and writes `data/verify-report.json`. It does **not** make SMTP
+`RCPT TO` checks, detect catch-all mailboxes, or verify that an address exists;
+statuses for domains with MX records remain `unknown`. Its hit rate is the
+percentage of startup rows whose domain has an MX record. Port 25 is often
+blocked on home networks and cloud hosts.
 
-The importer prefers a worksheet named `Outreach`, upserts rows in batches of 50, and loads credentials from `.env.local`. The sample row is fictional and uses the reserved `example.com` domain. The `data/` directory is reserved for local project data, and private files matching `data/*.private.*` are ignored by Git.
-
-Run MX verification for unchecked startups with `npm run verify`. It checks DNS MX records only; recipient-level SMTP RCPT and catch-all probes are not performed, so addresses with MX records remain `unknown`. The report is saved to `data/verify-report.json`, and its hit rate measures the share of rows with MX records. Port 25 is often blocked on home networks and cloud hosts.
-
-On `/profile`, upload a PDF to extract profile facts. Extraction is deterministic by default; an optional local Ollama model can improve extraction when configured. Review and confirm the facts before saving.
-
-On `/matches`, compare every imported startup with the saved profile. Scores and reasons are written to `outreach`; filters can narrow the ranked list by location, contact type, score, and email status.
-
-On `/startup/[id]`, review company and contact details, see match reasons and score contributions, and mark the startup as skipped. Draft email opens the editable review at `/emails/[outreachId]`; generated copy uses only saved profile and startup facts.
-
-On `/emails/[outreachId]`, edit the generated email and review its “Facts used” list. Test sends are only delivered to `TEST_RECIPIENT`; the server ignores client-provided recipients and blocks a test recipient that matches the startup contact. “Mark as sent manually” only updates the tracker and does not send mail.
-
-On `/tracker`, view outreach status, dates, scores, and notes. Status changes save optimistically; CSV exports include the currently filtered rows, and sent items older than five days are flagged for follow-up.
+The Supabase schema has row-level security disabled for this demo. Do not use
+this configuration with real candidate data or expose the project publicly;
+add authentication and appropriate RLS policies before production use.
 
 ## Scripts
 
-- `npm run dev` starts the local development server.
-- `npm run lint` runs the Next.js ESLint checks.
-- `npm run build` creates a production build.
-- `npm run start` serves a production build.
-- `npm run test:profile` runs profile extraction and PDF upload tests.
-- `npm run test:match` runs startup ranking tests.
-- `npm run test:email` tests fact-based email generation.
-- `npm run test:tracker` tests tracker summaries, follow-up, and CSV export.
-- `npm run verify` checks MX records for unchecked startups and saves a report.
+- `npm run dev` — start the development server.
+- `npm run build` — create a production build.
+- `npm run start` — serve a production build.
+- `npm run lint` — run ESLint.
+- `npx tsc --noEmit` — run the TypeScript check.
+- `npm run import -- <path>` — import an `.xlsx` or `.csv` startup sheet.
+- `npm run verify` — check startup MX records and save a report.
+- `npm run test:profile` — test profile extraction.
+- `npm run test:match` — test match scoring.
+- `npm run test:email` — test email fact selection and generation.
+- `npm run test:tracker` — test tracker calculations and CSV export.
+
+## Deploy to Vercel
+
+1. Push the project to a Git provider and import the repository in Vercel.
+2. Set the required Supabase variables in the Vercel project's Environment
+   Variables. Add SMTP settings and `TEST_RECIPIENT` only if you need test-send
+   functionality.
+3. Run `supabase/schema.sql` against the Supabase project before using the app.
+4. Deploy and open the generated URL. For production use, first add
+   authentication, enable RLS with suitable policies, and review all server
+   routes and data-retention requirements.
+
+Do not store secrets in `next.config.*`, source code, or repository variables
+that are exposed to client builds. Only `NEXT_PUBLIC_*` values are intentionally
+available to the browser.
+
+## Founder-email pipeline
+
+1. Import a startup dataset or load the bundled fictional sample.
+2. Add a CV, review the extracted profile facts, and confirm the details to
+   save.
+3. Open **Matches** to score startups and inspect the reasons for each match.
+4. Draft an email and check the **Facts used** list. Generated copy is limited
+   to confirmed profile facts and the startup's stored company, description,
+   and funding details; missing facts are omitted.
+5. Edit and save the draft. **Send test to myself** sends to
+   `process.env.TEST_RECIPIENT` only; the server ignores any recipient supplied
+   by the browser. The subject is prefixed with `[TEST]`.
+6. Update status and notes in **Tracker**. **Mark as sent manually** only
+   updates the tracker; it does not send an email.
 
 ## Limitations
 
-Only explicit test sends to `TEST_RECIPIENT` are supported. The API ignores client-provided recipients and rejects a test recipient that matches the startup contact. No email may ever be sent to a startup.
+- **No real emails are sent to startups.** The only mail action is an explicit
+  test send to `TEST_RECIPIENT`; it is blocked if that address matches the
+  startup contact.
+- The app is a demo without authentication, and RLS is disabled. It is not
+  suitable for public or multi-user production use as configured.
+- PDF extraction is deterministic by default and may need manual correction.
+  Ollama is optional and only runs against a configured local endpoint.
+- Startup matches and company/contact details are only as complete and current
+  as the imported data.
+- MX records indicate mail-server configuration, not that a specific mailbox
+  exists. SMTP recipient verification is not implemented.

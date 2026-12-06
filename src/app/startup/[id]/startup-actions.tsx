@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Toast from "@/components/toast";
 
 function isErrorResponse(value: unknown): value is { error: string } {
   return (
@@ -59,10 +60,10 @@ export default function StartupActions({
       <div className="flex flex-wrap gap-2">
         {outreachId && profileId ? (
           <Link
-          className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-95"
+            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-95"
             href={`/emails/${encodeURIComponent(outreachId)}?profileId=${encodeURIComponent(profileId)}`}
-        >
-          Draft email
+          >
+            Draft email
           </Link>
         ) : (
           <button
@@ -83,15 +84,17 @@ export default function StartupActions({
           {saving ? "Saving…" : "Skip"}
         </button>
       </div>
-      {message ? (
-        <p className="mt-3 text-sm text-emerald-700" role="status">
-          {message}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="mt-3 text-sm text-red-700" role="alert">
-          {error}
-        </p>
+      {message || error ? (
+        <div className="fixed bottom-5 right-5 z-50 w-[min(100%-2.5rem,28rem)]">
+          <Toast
+            kind={error ? "error" : "success"}
+            message={error || message}
+            onDismiss={() => {
+              setError("");
+              setMessage("");
+            }}
+          />
+        </div>
       ) : null}
     </div>
   );

@@ -1,2 +1,2 @@
-name,email,company,role,location,website,sector,stage,founder_full_name,founder_title,founded_year,company_source_url,notes
-Example Startup,founder@example.com,Example Startup,Founder,"Bengaluru, India",https://example.com,Example sector,Pre-seed,Sample Founder,Founder,2024,https://example.com,"Fictional example row; safe to delete after testing."
+name,email,company,role,location,website,sector,stage,funding,what,founder_full_name,founder_title,founded_year,company_source_url,notes
+Example Startup,founder@example.com,Example Startup,Founder,"Bengaluru, India",https://example.com,SaaS,Pre-seed,Pre-seed funding listed,Builds TypeScript dashboards for project tracking,Sample Founder,Founder,2024,https://example.com,"Fictional example row; safe to delete after testing."

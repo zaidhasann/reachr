@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Toast from "@/components/toast";
 import type { UsedFact } from "@/lib/email";
 
 type EmailEditorProps = {
@@ -166,16 +167,13 @@ export default function EmailEditor({
           </button>
         </div>
         {toast ? (
-          <p
-            className={`mt-4 rounded-xl px-4 py-3 text-sm ${
-              toast.kind === "success"
-                ? "bg-emerald-50 text-emerald-800"
-                : "bg-red-50 text-red-800"
-            }`}
-            role={toast.kind === "success" ? "status" : "alert"}
-          >
-            {toast.message}
-          </p>
+          <div className="fixed bottom-5 right-5 z-50 w-[min(100%-2.5rem,28rem)]">
+            <Toast
+              kind={toast.kind}
+              message={toast.message}
+              onDismiss={() => setToast(null)}
+            />
+          </div>
         ) : null}
       </section>
 

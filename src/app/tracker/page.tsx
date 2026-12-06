@@ -8,6 +8,7 @@ import {
   trackerToCsv,
   type TrackerRow,
 } from "@/lib/tracker";
+import Toast from "@/components/toast";
 import type { OutreachStatus } from "@/types";
 
 const STATUSES: OutreachStatus[] = [
@@ -307,16 +308,13 @@ export default function TrackerPage() {
       </section>
 
       {toast ? (
-        <p
-          className={`mt-5 rounded-xl px-4 py-3 text-sm ${
-            toast.kind === "success"
-              ? "bg-emerald-50 text-emerald-800"
-              : "bg-red-50 text-red-800"
-          }`}
-          role={toast.kind === "success" ? "status" : "alert"}
-        >
-          {toast.message}
-        </p>
+        <div className="fixed bottom-5 right-5 z-50 w-[min(100%-2.5rem,28rem)]">
+          <Toast
+            kind={toast.kind}
+            message={toast.message}
+            onDismiss={() => setToast(null)}
+          />
+        </div>
       ) : null}
       {error ? (
         <div
@@ -359,7 +357,7 @@ export default function TrackerPage() {
 
         {loading ? (
           <LoadingRows />
-        ) : rows.length === 0 ? (
+        ) : !error && rows.length === 0 ? (
           <div className="rounded-xl bg-slate-50 p-6 text-center">
             <h3 className="font-semibold text-slate-900">
               No outreach records yet
@@ -374,7 +372,7 @@ export default function TrackerPage() {
               View matches
             </Link>
           </div>
-        ) : visibleRows.length === 0 ? (
+        ) : !error && visibleRows.length === 0 ? (
           <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">
             No outreach records have this status.
           </p>
