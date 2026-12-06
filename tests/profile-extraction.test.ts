@@ -81,6 +81,44 @@ test("extracts profile facts from CV sections without adding details", () => {
   assert.deepEqual(facts.interests, ["Climate tech", "hiking"]);
 });
 
+test("groups project headings, technology stacks, and wrapped bullet descriptions", () => {
+  const facts = extractDeterministicProfile(
+    [
+      "PROJECTS",
+      "Skill Swap – Skill Exchange Platform Live Demo",
+      "React.js, Vite, Node.js, Express, MongoDB Atlas, Socket.io, JWT",
+      "• Built a full-stack MERN platform where users exchange skills without monetary transactions, with skill listings",
+      "and request management.",
+      "• Implemented secure JWT authentication and RESTful APIs for scalable data handling.",
+      "• Added real-time one-to-one chat with Socket.io.",
+      "CivicFix – AI Agent for Civic Issue Reporting Live Demo",
+      "Python, FastAPI, LangGraph, RAG, Next.js, Node.js/Express, MongoDB Atlas, Docker, GitHub Actions",
+      "Club Manch – Club & Event Management Platform Live Demo",
+      "Next.js, TypeScript, REST APIs, Server-Side Rendering",
+      "• Built a full-stack platform with role-based access control and admin",
+      "dashboards.",
+      "EDUCATION",
+    ].join("\n"),
+  );
+
+  assert.deepEqual(facts.projects, [
+    {
+      name: "Skill Swap",
+      description:
+        "Built a full-stack MERN platform where users exchange skills without monetary transactions, with skill listings and request management.",
+    },
+    {
+      name: "CivicFix",
+      description: "AI Agent for Civic Issue Reporting",
+    },
+    {
+      name: "Club Manch",
+      description:
+        "Built a full-stack platform with role-based access control and admin dashboards.",
+    },
+  ]);
+});
+
 test("rejects Ollama facts that are not present in the CV", () => {
   const facts = extractDeterministicProfile(cv);
   const improved = mergeGroundedOllamaProfile(

@@ -60,6 +60,8 @@ const ROLE_PATTERN =
   /\b(?:engineer|developer|analyst|manager|designer|intern|consultant|scientist|lead|director|founder|associate|specialist|architect|researcher|product|marketing|sales|operations|administrator|executive|teacher|professor)\b/i;
 const INSTITUTION_PATTERN =
   /\b(?:university|college|institute|school|academy|polytechnic|iit|nit)\b/i;
+const PROJECT_BULLET_PATTERN = /^\s*(?:[•·*]\s+|[-–—]\s+|\d+[\.)]\s+)/;
+const PROJECT_LINK_LABEL_PATTERN = /\s+(?:live\s+demo|demo|github(?:\s+repo)?)$/i;
 
 function stripBullet(line: string): string {
   return line.replace(/^\s*(?:[•·*]\s+|[-–—]\s+|\d+[\.)]\s+)/, "").trim();
@@ -105,7 +107,9 @@ function collectSections(text: string): Record<SectionName, string[]> {
     } else if (heading) {
       currentSection = heading;
     } else if (currentSection) {
-      sections[currentSection].push(stripBullet(trimmed));
+      sections[currentSection].push(
+        currentSection === "projects" ? trimmed : stripBullet(trimmed),
+      );
     }
   }
   return sections;
@@ -191,25 +195,84 @@ function extractExperience(lines: string[]): ExperienceFact[] {
 
 function extractProjects(lines: string[]): ProjectFact[] {
   const projects: ProjectFact[] = [];
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = stripBullet(lines[index]);
+  let current: {
+    name: string;
+    titleDescription: string;
+    bulletDescription: string;
+    hasBulletDescription: boolean;
+    capturingBullet: boolean;
+  } | null = null;
+
+  function finishProject() {
+    if (!current) return;
+    const name = current.name.trim();
+    const description = (
+      current.bulletDescription || current.titleDescription
+    ).trim();
+    if (name) projects.push({ name, description });
+  }
+
+  function isTechnologyStack(line: string): boolean {
+    const technologies = line.split(",").map((part) => part.trim());
+    return (
+      technologies.length >= 3 &&
+      technologies.every((technology) => technology.length > 0 && technology.length <= 45) &&
+      !/[.!?]$/.test(line) &&
+      extractSkills(line).length >= 2
+    );
+  }
+
+  for (const rawLine of lines) {
+    const hasBullet = PROJECT_BULLET_PATTERN.test(rawLine);
+    const line = stripBullet(rawLine);
     if (!line) continue;
 
-    const separated = line.match(/^(.{2,80}?)\s+(?:—|–|-|:|\|)\s+(.+)$/);
-    if (separated) {
-      projects.push({ name: separated[1].trim(), description: separated[2].trim() });
+    const heading = line.match(/^(.{2,80}?)\s+(?:—|–|-|:|\|)\s+(.+)$/);
+    if (heading) {
+      finishProject();
+      current = {
+        name: heading[1].trim(),
+        titleDescription: heading[2]
+          .replace(PROJECT_LINK_LABEL_PATTERN, "")
+          .trim(),
+        bulletDescription: "",
+        hasBulletDescription: false,
+        capturingBullet: false,
+      };
       continue;
     }
 
-    const nextLine = lines[index + 1]?.trim() ?? "";
-    const hasDescription =
-      nextLine.length > 40 || /[.!?]$/.test(nextLine);
-    projects.push({
-      name: line,
-      description: hasDescription ? nextLine : "",
-    });
-    if (hasDescription) index += 1;
+    if (isTechnologyStack(line)) continue;
+    if (!current) {
+      current = {
+        name: line,
+        titleDescription: "",
+        bulletDescription: "",
+        hasBulletDescription: false,
+        capturingBullet: false,
+      };
+      continue;
+    }
+
+    if (hasBullet) {
+      if (!current.hasBulletDescription) {
+        current.bulletDescription = line;
+        current.hasBulletDescription = true;
+        current.capturingBullet = true;
+      } else {
+        current.capturingBullet = false;
+      }
+      continue;
+    }
+
+    if (current.capturingBullet) {
+      current.bulletDescription = `${current.bulletDescription} ${line}`.trim();
+    } else if (!current.hasBulletDescription && !current.titleDescription) {
+      current.titleDescription = line;
+    }
   }
+
+  finishProject();
   return projects;
 }
 
