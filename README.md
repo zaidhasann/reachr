@@ -16,7 +16,13 @@ See `.env.example` for the Supabase, SMTP, and test-recipient environment variab
 
 ## Data
 
-Run `supabase/schema.sql` in the Supabase SQL editor to create the demo tables. Row-level security is disabled for this demo; enable it and add policies before production use. The `data/` directory is reserved for local project data, and private files matching `data/*.private.*` are ignored by Git.
+Run `supabase/schema.sql` in the Supabase SQL editor to create the demo tables. Row-level security is disabled for this demo; enable it and add policies before production use. Import an `.xlsx` or `.csv` sheet with:
+
+```bash
+npx tsx scripts/import.ts data/sample-outreach.csv
+```
+
+The importer prefers a worksheet named `Outreach`, upserts rows in batches of 50, and loads credentials from `.env.local`. The sample row is fictional and uses the reserved `example.com` domain. The `data/` directory is reserved for local project data, and private files matching `data/*.private.*` are ignored by Git.
 
 ## Scripts
 
