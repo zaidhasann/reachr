@@ -12,11 +12,11 @@ Reachr helps job-seekers research Indian startups and organize thoughtful cold-e
 
 ## Env vars
 
-See `.env.example` for the Supabase, SMTP, and test-recipient environment variable names. Keep credentials in `.env.local`; never commit secrets.
+See `.env.example` for the Supabase, SMTP, and test-recipient environment variable names. Keep credentials in `.env.local`; never commit secrets. The service-role key must only be used by server-side code.
 
 ## Data
 
-The `data/` directory is reserved for local project data. Private files matching `data/*.private.*` are ignored by Git.
+Run `supabase/schema.sql` in the Supabase SQL editor to create the demo tables. Row-level security is disabled for this demo; enable it and add policies before production use. The `data/` directory is reserved for local project data, and private files matching `data/*.private.*` are ignored by Git.
 
 ## Scripts
 
@@ -27,4 +27,4 @@ The `data/` directory is reserved for local project data. Private files matching
 
 ## Limitations
 
-This scaffold does not yet connect to Supabase or send email. No email may be sent to a startup; if test sending is implemented, the only permitted recipient is `TEST_RECIPIENT`.
+Email sending is not implemented. No email may be sent to a startup; if test sending is implemented, the only permitted recipient is `TEST_RECIPIENT`.
