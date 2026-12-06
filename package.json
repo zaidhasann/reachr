@@ -11,7 +11,8 @@
     "verify": "tsx scripts/verify.ts",
     "test:profile": "tsx --test tests/profile-extraction.test.ts",
     "test:match": "tsx --test tests/match.test.ts",
-    "test:email": "tsx --test tests/email.test.ts"
+    "test:email": "tsx --test tests/email.test.ts",
+    "test:tracker": "tsx --test tests/tracker.test.ts"
   },
   "dependencies": {
     "@next/env": "^14.2.35",

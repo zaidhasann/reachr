@@ -52,6 +52,7 @@ export async function PATCH(
     subject?: string;
     body?: string;
     status?: OutreachStatus;
+    notes?: string;
     sent_at?: string;
     updated_at: string;
   } = { updated_at: new Date().toISOString() };
@@ -67,6 +68,12 @@ export async function PATCH(
       return NextResponse.json({ error: "Body must be text." }, { status: 400 });
     }
     updates.body = payload.body;
+  }
+  if ("notes" in payload) {
+    if (typeof payload.notes !== "string") {
+      return NextResponse.json({ error: "Notes must be text." }, { status: 400 });
+    }
+    updates.notes = payload.notes;
   }
   if ("status" in payload) {
     if (!isOutreachStatus(payload.status)) {

@@ -66,8 +66,12 @@ create table if not exists public.outreach (
   sent_at timestamptz,
   updated_at timestamptz default now(),
   score numeric,
-  reasons jsonb
+  reasons jsonb,
+  notes text
 );
+
+alter table public.outreach
+  add column if not exists notes text;
 
 -- This demo disables RLS for simplicity; enable it and add policies before production use.
 alter table public.startups disable row level security;

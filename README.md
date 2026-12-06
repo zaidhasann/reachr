@@ -32,6 +32,10 @@ On `/matches`, compare every imported startup with the saved profile. Scores and
 
 On `/startup/[id]`, review company and contact details, see match reasons and score contributions, and mark the startup as skipped. Draft email opens the editable review at `/emails/[outreachId]`; generated copy uses only saved profile and startup facts.
 
+On `/emails/[outreachId]`, edit the generated email and review its “Facts used” list. Test sends are only delivered to `TEST_RECIPIENT`; the server ignores client-provided recipients and blocks a test recipient that matches the startup contact. “Mark as sent manually” only updates the tracker and does not send mail.
+
+On `/tracker`, view outreach status, dates, scores, and notes. Status changes save optimistically; CSV exports include the currently filtered rows, and sent items older than five days are flagged for follow-up.
+
 ## Scripts
 
 - `npm run dev` starts the local development server.
@@ -40,7 +44,8 @@ On `/startup/[id]`, review company and contact details, see match reasons and sc
 - `npm run start` serves a production build.
 - `npm run test:profile` runs profile extraction and PDF upload tests.
 - `npm run test:match` runs startup ranking tests.
-- `npm run test:email-draft` checks the local fact-based email draft preview.
+- `npm run test:email` tests fact-based email generation.
+- `npm run test:tracker` tests tracker summaries, follow-up, and CSV export.
 - `npm run verify` checks MX records for unchecked startups and saves a report.
 
 ## Limitations

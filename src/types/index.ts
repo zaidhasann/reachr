@@ -93,6 +93,7 @@ export type Outreach = {
   updated_at: string | null;
   score: number | null;
   reasons: Json | null;
+  notes: string | null;
 };
 
 export type StartupInsert = Partial<Omit<Startup, "id">> & { id?: string };
