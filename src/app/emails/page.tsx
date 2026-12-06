@@ -122,7 +122,7 @@ export default function EmailsPage() {
             facts.
           </p>
           <Link
-            className="mt-5 inline-flex rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 hover:brightness-95"
+            className="mt-5 inline-flex rounded-xl bg-fire-button px-4 py-2.5 text-sm font-semibold text-slate-900 hover:brightness-95"
             href="/matches"
           >
             View matches

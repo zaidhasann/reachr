@@ -466,7 +466,7 @@ export default function ProfilePage() {
                 <p className="truncate text-xs text-slate-500">{selectedFile}</p>
               ) : null}
               <button
-                className="inline-flex w-full items-center justify-center rounded-xl bg-fire-gradient px-4 py-3 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-fire-button px-4 py-3 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
                 type="submit"
                 disabled={parsing}
               >
@@ -779,7 +779,7 @@ export default function ProfilePage() {
                 <span>I reviewed these facts and confirm they are accurate.</span>
               </label>
               <button
-                className="mt-4 inline-flex items-center justify-center rounded-xl bg-fire-gradient px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-4 inline-flex items-center justify-center rounded-xl bg-fire-button px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                 type="button"
                 disabled={!confirmed || saving}
                 onClick={() => void saveProfile()}

@@ -20,7 +20,7 @@ export default function TopNav() {
   function linkClass(href: string): string {
     return `rounded-lg px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300 ${
       isActive(href)
-        ? "bg-fire-gradient text-slate-900 shadow-sm"
+        ? "bg-fire-button text-slate-900 shadow-sm"
         : "text-slate-300 hover:bg-white/10 hover:text-white"
     }`;
   }

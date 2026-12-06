@@ -65,7 +65,7 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              className="rounded-xl bg-fire-gradient px-5 py-3 text-sm font-bold text-slate-900 shadow-lg shadow-pink-950/20 transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15121c]"
+              className="rounded-xl bg-fire-button px-5 py-3 text-sm font-semibold text-slate-900 shadow-md shadow-black/10 transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#15121c]"
               href="/profile"
             >
               Build your profile

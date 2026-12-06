@@ -46,9 +46,9 @@ export default function WorkflowStepper() {
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                     current
-                      ? "bg-fire-gradient text-slate-900 shadow-[0_0_18px_rgba(236,72,153,0.3)]"
+                      ? "bg-fire-button text-slate-900"
                       : complete
-                        ? "bg-gradient-to-br from-amber-300 via-pink-400 to-violet-400 text-slate-900"
+                        ? "bg-fire-button text-slate-900"
                         : "bg-white/10 text-slate-400"
                   }`}
                 >

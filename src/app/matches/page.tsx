@@ -345,7 +345,7 @@ export default function MatchesPage() {
                 Import startup rows to see how they compare with your profile.
               </p>
               <Link
-                className="mt-4 inline-flex rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="mt-4 inline-flex rounded-xl bg-fire-button px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 href="/"
               >
                 Load sample data
@@ -422,7 +422,7 @@ export default function MatchesPage() {
                       View
                     </Link>
                     <Link
-                      className="rounded-xl bg-fire-gradient px-4 py-2 text-sm font-semibold text-slate-900 transition hover:brightness-95"
+                      className="rounded-xl bg-fire-button px-4 py-2 text-sm font-semibold text-slate-900 transition hover:brightness-95"
                       href={`/emails/${encodeURIComponent(match.outreach_id)}?profileId=${encodeURIComponent(profileId)}`}
                     >
                       Draft email

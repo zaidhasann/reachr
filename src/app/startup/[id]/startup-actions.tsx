@@ -60,14 +60,14 @@ export default function StartupActions({
       <div className="flex flex-wrap gap-2">
         {outreachId && profileId ? (
           <Link
-            className="rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95"
+            className="rounded-xl bg-fire-button px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95"
             href={`/emails/${encodeURIComponent(outreachId)}?profileId=${encodeURIComponent(profileId)}`}
           >
             Draft email
           </Link>
         ) : (
           <button
-            className="rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 opacity-60"
+            className="rounded-xl bg-fire-button px-4 py-2.5 text-sm font-semibold text-slate-900 opacity-60"
             type="button"
             disabled
             title="Open this startup from Matches to create its outreach record."

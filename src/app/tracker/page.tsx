@@ -366,7 +366,7 @@ export default function TrackerPage() {
               Find a startup match to create your first record.
             </p>
             <Link
-              className="mt-4 inline-flex rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 hover:brightness-95"
+              className="mt-4 inline-flex rounded-xl bg-fire-button px-4 py-2.5 text-sm font-semibold text-slate-900 hover:brightness-95"
               href="/matches"
             >
               View matches

@@ -148,7 +148,7 @@ export default function EmailEditor({
             {busyAction === "save" ? "Saving…" : "Save draft"}
           </button>
           <button
-            className="rounded-xl bg-fire-gradient px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:opacity-60"
+            className="rounded-xl bg-fire-button px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:brightness-95 disabled:opacity-60"
             type="button"
             disabled={Boolean(busyAction)}
             onClick={() => void sendRequest("test")}
