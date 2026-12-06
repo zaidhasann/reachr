@@ -13,7 +13,7 @@ const config: Config = {
         sans: ["var(--font-inter)", ...defaultTheme.fontFamily.sans],
       },
       colors: {
-        accent: "#5575e8",
+        accent: "#c2410c",
       },
     },
   },

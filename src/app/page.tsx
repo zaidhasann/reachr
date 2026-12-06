@@ -27,10 +27,10 @@ const steps = [
 export default function Home() {
   return (
     <div className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-8 sm:pt-16">
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 py-10 shadow-sm sm:px-12 sm:py-14">
+      <section className="relative overflow-hidden rounded-3xl border border-orange-100 bg-gradient-to-br from-white via-amber-50/70 to-fuchsia-50/70 px-6 py-10 shadow-sm sm:px-12 sm:py-14">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full bg-accent/10 blur-3xl"
+          className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full bg-gradient-to-br from-amber-400 via-orange-500 to-fuchsia-500 opacity-20 blur-3xl"
         />
         <div className="relative max-w-3xl">
           <p className="text-sm font-semibold tracking-wide text-accent">
@@ -69,7 +69,7 @@ export default function Home() {
             key={step.number}
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 text-sm font-semibold text-accent">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-amber-100 via-orange-100 to-fuchsia-100 text-sm font-semibold text-accent">
               {step.number}
             </span>
             <h2 className="mt-4 text-lg font-semibold text-slate-900">
