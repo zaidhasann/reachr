@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import TopNav from "@/components/top-nav";
 import WorkflowStepper from "@/components/workflow-stepper";
 import "./globals.css";
@@ -22,6 +23,7 @@ export default function RootLayout({
         <TopNav />
         <WorkflowStepper />
         <main>{children}</main>
+        <Analytics />
       </body>
     </html>
   );
